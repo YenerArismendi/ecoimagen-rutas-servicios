@@ -374,3 +374,4 @@ export function resolveNodePalette(
   const override = NODE_PALETTE_OVERRIDES[node.id];
   return override ? { ...base, ...override } : base;
 }
+
