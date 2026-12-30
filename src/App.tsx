@@ -30,8 +30,9 @@ export function App() {
     focusTarget: flow.state.focusTarget,
   });
 
-  const { stepGuided, stepBack, requestFit, setStageOpen } = flow;
-  const stageOpen = flow.state.stageOpen;
+  const { stepGuided, stepBack, popStage, closeStage, requestFit } = flow;
+  const stageOpen = flow.stageOpen;
+  const isInStageDerivation = flow.stageTrailNodes.length > 1;
   const isIntroState = flow.isIntroState;
 
   // Determinar el título del padre del núcleo focal actual para el botón "← Volver"
@@ -61,20 +62,25 @@ export function App() {
         } else if (cupsOpen) {
           setCupsOpen(false);
         } else if (stageOpen) {
-          setStageOpen(false);
+          closeStage();
         }
         return;
       }
 
       if (isInputFocused || searchOpen || cupsOpen) return;
 
-      if (event.key === 'Backspace' && !stageOpen && !isIntroState) {
-        event.preventDefault();
-        stepBack();
-      } else if (event.key === 'ArrowRight') {
+      if (event.key === 'Backspace') {
+        if (stageOpen) {
+          event.preventDefault();
+          popStage();
+        } else if (!isIntroState) {
+          event.preventDefault();
+          stepBack();
+        }
+      } else if (event.key === 'ArrowRight' && !isInStageDerivation) {
         event.preventDefault();
         stepGuided(1);
-      } else if (event.key === 'ArrowLeft') {
+      } else if (event.key === 'ArrowLeft' && !isInStageDerivation) {
         event.preventDefault();
         stepGuided(-1);
       } else if (event.key.toLowerCase() === 'f' && !stageOpen) {
@@ -89,8 +95,10 @@ export function App() {
     searchOpen,
     cupsOpen,
     stageOpen,
+    isInStageDerivation,
     isIntroState,
-    setStageOpen,
+    closeStage,
+    popStage,
     stepBack,
     stepGuided,
     requestFit,
@@ -152,15 +160,19 @@ export function App() {
         />
 
         <ExpandedNodeStage
-          open={flow.state.stageOpen}
-          node={flow.selectedNode}
+          open={flow.stageOpen}
+          node={flow.activeStageNode}
           breadcrumbs={flow.breadcrumbs}
-          childrenNodes={flow.selectedChildren}
+          stageTrailNodes={flow.stageTrailNodes}
+          childrenNodes={flow.activeStageChildren}
           sedes={ECOIMAGEN_FLOW_CATALOG.sedes}
           activeSede={flow.state.activeSede}
           onToggleSede={flow.toggleSede}
-          onClose={() => flow.setStageOpen(false)}
-          onNavigateToNode={(nodeId) => flow.openNodeStage(nodeId)}
+          onClose={flow.closeStage}
+          onPopStage={flow.popStage}
+          onSelectTrailIndex={flow.selectStageTrailIndex}
+          onJumpToNode={flow.jumpInStage}
+          onNavigateBreadcrumb={(nodeId) => flow.revealNode(nodeId, false)}
           onStepGuided={flow.stepGuided}
         />
 
@@ -196,7 +208,11 @@ export function App() {
           open={searchOpen}
           catalog={ECOIMAGEN_FLOW_CATALOG}
           onClose={() => setSearchOpen(false)}
-          onSelectNode={(nodeId) => flow.openNodeStage(nodeId)}
+          onSelectNode={(nodeId) =>
+            flow.isIntroState
+              ? flow.openNodeStage(nodeId)
+              : flow.jumpInStage(nodeId)
+          }
         />
 
         <CupsDirectoryModal

@@ -2,6 +2,7 @@ import { useCallback, useMemo, useReducer } from 'react';
 import type {
   ExpansionBehavior,
   FlowCatalogContract,
+  FlowNodeContract,
   FlowOrientation,
   SedeCode,
 } from '../../contracts/flowchart.contract';
@@ -20,7 +21,13 @@ interface FlowState {
   readonly expandedIds: ReadonlySet<string>;
   readonly behavior: ExpansionBehavior;
   readonly orientation: FlowOrientation;
-  readonly stageOpen: boolean;
+  /**
+   * Pila de navegación de la vista ampliada.
+   * Vacía = vista ampliada cerrada.
+   * Permite saltar a derivaciones (ej. Medicina especializada → Laboratorio clínico)
+   * SIN alterar el punto donde va la presentación en el flujograma principal.
+   */
+  readonly stageTrail: readonly string[];
   readonly activeSede: SedeCode | null;
   readonly focusRevision: number;
   readonly focusTarget: 'node' | 'fit';
@@ -29,13 +36,16 @@ interface FlowState {
 type FlowAction =
   | { type: 'CLICK_NODE'; nodeId: string }
   | { type: 'OPEN_NODE_STAGE'; nodeId: string }
+  | { type: 'JUMP_IN_STAGE'; nodeId: string }
+  | { type: 'POP_STAGE' }
+  | { type: 'SELECT_STAGE_TRAIL_INDEX'; index: number }
+  | { type: 'CLOSE_STAGE' }
   | { type: 'REVEAL_NODE'; nodeId: string; openStage?: boolean }
   | { type: 'EXPAND_ALL' }
   | { type: 'COLLAPSE_TO_ROOT' }
   | { type: 'RESET_PRESENTATION' }
   | { type: 'SET_BEHAVIOR'; behavior: ExpansionBehavior }
   | { type: 'SET_ORIENTATION'; orientation: FlowOrientation }
-  | { type: 'SET_STAGE_OPEN'; open: boolean }
   | { type: 'TOGGLE_SEDE'; code: SedeCode }
   | { type: 'CLEAR_SEDE' }
   | { type: 'STEP_GUIDED'; direction: 1 | -1 }
@@ -60,7 +70,8 @@ function createFlowReducer(index: GraphIndex, rootId: string) {
           }
         }
 
-        // Si el nodo tiene contenido detallado principal (hoja o nodo clínico), abre en grande directamente
+        // Si el nodo tiene contenido detallado principal (hoja o nodo clínico), abre en grande
+        // manteniendo intacto el punto actual de la presentación en el flujograma.
         if (!hasChildren || target.opensStageOnClick) {
           if (hasChildren) {
             nextExpanded.add(nodeId);
@@ -69,9 +80,12 @@ function createFlowReducer(index: GraphIndex, rootId: string) {
             ...state,
             selectedId: nodeId,
             expandedIds: nextExpanded,
-            stageOpen: true,
+            stageTrail: [nodeId],
             focusRevision: state.focusRevision + 1,
-            focusTarget: 'node',
+            focusTarget:
+              state.orientation === 'radial' && state.behavior === 'focus'
+                ? 'fit'
+                : 'node',
           };
         }
 
@@ -89,6 +103,7 @@ function createFlowReducer(index: GraphIndex, rootId: string) {
             ...state,
             selectedId: rootId,
             expandedIds: nextExpanded,
+            stageTrail: [],
             focusRevision: state.focusRevision + 1,
             focusTarget: 'fit',
           };
@@ -126,6 +141,9 @@ function createFlowReducer(index: GraphIndex, rootId: string) {
         const target = index.nodeById.get(nodeId);
         if (!target) return state;
 
+        // Si se abre desde un nodo ya visible del lienzo o búsqueda, iniciamos la pila con él.
+        // Si ya estamos en el lienzo, solo ajustamos el mapa si el nodo NO está en la vista actual
+        // (por ejemplo, cuando viene del buscador Ctrl+K).
         const ancestors = getAncestorIds(index, nodeId);
         const nextExpanded =
           state.behavior === 'focus'
@@ -142,9 +160,75 @@ function createFlowReducer(index: GraphIndex, rootId: string) {
           ...state,
           selectedId: nodeId,
           expandedIds: nextExpanded,
-          stageOpen: true,
+          stageTrail: [nodeId],
           focusRevision: state.focusRevision + 1,
-          focusTarget: 'node',
+          focusTarget:
+            state.orientation === 'radial' && state.behavior === 'focus'
+              ? 'fit'
+              : 'node',
+        };
+      }
+
+      case 'JUMP_IN_STAGE': {
+        const { nodeId } = action;
+        const target = index.nodeById.get(nodeId);
+        if (!target) return state;
+
+        // Si el nodo ya existe en la pila de presentación actual, retrocedemos hasta ese punto
+        const existingIdx = state.stageTrail.indexOf(nodeId);
+        if (existingIdx !== -1) {
+          return {
+            ...state,
+            stageTrail: state.stageTrail.slice(0, existingIdx + 1),
+          };
+        }
+
+        // Apilamos la derivación SIN alterar selectedId ni expandedIds del mapa de fondo:
+        // así, al volver atrás o cerrar, sigues exactamente donde llevabas la presentación.
+        if (state.stageTrail.length === 0 && state.selectedId === nodeId) {
+          return {
+            ...state,
+            stageTrail: [nodeId],
+          };
+        }
+
+        const baseTrail =
+          state.stageTrail.length > 0 ? state.stageTrail : [state.selectedId];
+
+        return {
+          ...state,
+          stageTrail: [...baseTrail, nodeId],
+        };
+      }
+
+      case 'POP_STAGE': {
+        if (state.stageTrail.length <= 1) {
+          return {
+            ...state,
+            stageTrail: [],
+          };
+        }
+        return {
+          ...state,
+          stageTrail: state.stageTrail.slice(0, -1),
+        };
+      }
+
+      case 'SELECT_STAGE_TRAIL_INDEX': {
+        if (action.index < 0 || action.index >= state.stageTrail.length) {
+          return state;
+        }
+        return {
+          ...state,
+          stageTrail: state.stageTrail.slice(0, action.index + 1),
+        };
+      }
+
+      case 'CLOSE_STAGE': {
+        if (state.stageTrail.length === 0) return state;
+        return {
+          ...state,
+          stageTrail: [],
         };
       }
 
@@ -165,7 +249,6 @@ function createFlowReducer(index: GraphIndex, rootId: string) {
           }
         }
 
-        // En modo enfoque, aseguramos que el nodo objetivo quede como foco limpio
         if (state.behavior === 'focus') {
           for (const descId of getDescendantIds(index, nodeId)) {
             nextExpanded.delete(descId);
@@ -176,7 +259,7 @@ function createFlowReducer(index: GraphIndex, rootId: string) {
           ...state,
           selectedId: nodeId,
           expandedIds: nextExpanded,
-          stageOpen: openStage,
+          stageTrail: openStage ? [nodeId] : [],
           focusRevision: state.focusRevision + 1,
           focusTarget:
             state.orientation === 'radial' && state.behavior === 'focus'
@@ -190,7 +273,7 @@ function createFlowReducer(index: GraphIndex, rootId: string) {
           ...state,
           behavior: 'open',
           expandedIds: getAllExpandableIds(index),
-          stageOpen: false,
+          stageTrail: [],
           focusRevision: state.focusRevision + 1,
           focusTarget: 'fit',
         };
@@ -201,7 +284,7 @@ function createFlowReducer(index: GraphIndex, rootId: string) {
           ...state,
           selectedId: rootId,
           expandedIds: new Set<string>(),
-          stageOpen: false,
+          stageTrail: [],
           focusRevision: state.focusRevision + 1,
           focusTarget: 'fit',
         };
@@ -215,7 +298,7 @@ function createFlowReducer(index: GraphIndex, rootId: string) {
             state.orientation === 'radial'
               ? new Set<string>()
               : new Set<string>([rootId]),
-          stageOpen: false,
+          stageTrail: [],
           focusRevision: state.focusRevision + 1,
           focusTarget: 'fit',
         };
@@ -237,7 +320,7 @@ function createFlowReducer(index: GraphIndex, rootId: string) {
             behavior: 'focus',
             expandedIds: nextExpanded,
             focusRevision: state.focusRevision + 1,
-            focusTarget: 'node',
+            focusTarget: 'fit',
           };
         }
 
@@ -254,13 +337,6 @@ function createFlowReducer(index: GraphIndex, rootId: string) {
           orientation: action.orientation,
           focusRevision: state.focusRevision + 1,
           focusTarget: 'fit',
-        };
-      }
-
-      case 'SET_STAGE_OPEN': {
-        return {
-          ...state,
-          stageOpen: action.open,
         };
       }
 
@@ -297,20 +373,23 @@ function createFlowReducer(index: GraphIndex, rootId: string) {
         }
         nextExpanded.add(rootId);
 
+        const wasStageOpen = state.stageTrail.length > 0;
+
         return {
           ...state,
           selectedId: nextId,
           expandedIds: nextExpanded,
-          // Si ya estaba abierto el escenario grande, continuamos recorriendo en grande
-          stageOpen: state.stageOpen ? Boolean(nextNode) : false,
+          stageTrail: wasStageOpen && nextNode ? [nextId] : [],
           focusRevision: state.focusRevision + 1,
-          focusTarget: 'node',
+          focusTarget:
+            state.orientation === 'radial' && state.behavior === 'focus'
+              ? 'fit'
+              : 'node',
         };
       }
 
       case 'STEP_BACK': {
         const activePath = getAncestorIds(index, state.selectedId);
-        // Buscar el núcleo actualmente desplegado más profundo en la ruta
         let currentHubId = rootId;
         for (let i = activePath.length - 1; i >= 0; i -= 1) {
           const cid = activePath[i];
@@ -325,12 +404,11 @@ function createFlowReducer(index: GraphIndex, rootId: string) {
 
         const parentId = index.parentById.get(currentHubId);
         if (!parentId) {
-          // Ya estamos en el nodo raíz: recoger de vuelta a la portada inicial
           return {
             ...state,
             selectedId: rootId,
             expandedIds: new Set<string>(),
-            stageOpen: false,
+            stageTrail: [],
             focusRevision: state.focusRevision + 1,
             focusTarget: 'fit',
           };
@@ -347,7 +425,7 @@ function createFlowReducer(index: GraphIndex, rootId: string) {
           ...state,
           selectedId: parentId,
           expandedIds: nextExpanded,
-          stageOpen: false,
+          stageTrail: [],
           focusRevision: state.focusRevision + 1,
           focusTarget: 'fit',
         };
@@ -382,7 +460,7 @@ export function useFlowStore(
     expandedIds: new Set<string>(),
     behavior: 'focus',
     orientation: 'radial',
-    stageOpen: false,
+    stageTrail: [],
     activeSede: null,
     focusRevision: 0,
     focusTarget: 'fit',
@@ -419,9 +497,24 @@ export function useFlowStore(
     [index, state.selectedId, catalog.rootId],
   );
 
-  const selectedChildren = useMemo(
-    () => index.childrenByParent.get(selectedNode.id) ?? [],
-    [index, selectedNode.id],
+  const stageOpen = state.stageTrail.length > 0;
+
+  const stageTrailNodes = useMemo(
+    () =>
+      state.stageTrail
+        .map((id) => index.nodeById.get(id))
+        .filter((n): n is FlowNodeContract => Boolean(n)),
+    [index, state.stageTrail],
+  );
+
+  const activeStageNode = useMemo(
+    () => stageTrailNodes[stageTrailNodes.length - 1] ?? selectedNode,
+    [stageTrailNodes, selectedNode],
+  );
+
+  const activeStageChildren = useMemo(
+    () => index.childrenByParent.get(activeStageNode.id) ?? [],
+    [index, activeStageNode.id],
   );
 
   const breadcrumbs = useMemo(
@@ -443,6 +536,22 @@ export function useFlowStore(
 
   const openNodeStage = useCallback((nodeId: string) => {
     dispatch({ type: 'OPEN_NODE_STAGE', nodeId });
+  }, []);
+
+  const jumpInStage = useCallback((nodeId: string) => {
+    dispatch({ type: 'JUMP_IN_STAGE', nodeId });
+  }, []);
+
+  const popStage = useCallback(() => {
+    dispatch({ type: 'POP_STAGE' });
+  }, []);
+
+  const selectStageTrailIndex = useCallback((trailIndex: number) => {
+    dispatch({ type: 'SELECT_STAGE_TRAIL_INDEX', index: trailIndex });
+  }, []);
+
+  const closeStage = useCallback(() => {
+    dispatch({ type: 'CLOSE_STAGE' });
   }, []);
 
   const revealNode = useCallback((nodeId: string, openStage = false) => {
@@ -467,10 +576,6 @@ export function useFlowStore(
       dispatch({ type: 'SET_ORIENTATION', orientation }),
     [],
   );
-  const setStageOpen = useCallback(
-    (open: boolean) => dispatch({ type: 'SET_STAGE_OPEN', open }),
-    [],
-  );
   const toggleSede = useCallback(
     (code: SedeCode) => dispatch({ type: 'TOGGLE_SEDE', code }),
     [],
@@ -489,18 +594,24 @@ export function useFlowStore(
     index,
     layout,
     selectedNode,
-    selectedChildren,
+    stageOpen,
+    stageTrailNodes,
+    activeStageNode,
+    activeStageChildren,
     breadcrumbs,
     guidedPosition,
     clickNode,
     openNodeStage,
+    jumpInStage,
+    popStage,
+    selectStageTrailIndex,
+    closeStage,
     revealNode,
     expandAll,
     collapseToRoot,
     resetPresentation,
     setBehavior,
     setOrientation,
-    setStageOpen,
     toggleSede,
     clearSede,
     stepGuided,
