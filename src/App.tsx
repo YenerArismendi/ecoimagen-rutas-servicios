@@ -11,12 +11,15 @@ import { SedeFilterStrip } from './features/presentation-hud/SedeFilterStrip';
 import { PresentationDock } from './features/presentation-hud/PresentationDock';
 import { QuickSearchModal } from './features/presentation-hud/QuickSearchModal';
 import { useIsCompactViewport } from './shared/hooks/useIsCompactViewport';
+import { useBrandTheme } from './shared/hooks/useBrandTheme';
+import { BrandThemeToggle } from './shared/ui/BrandThemeToggle';
 
 export function App() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [cupsOpen, setCupsOpen] = useState(false);
   const isCompactViewport = useIsCompactViewport();
+  const brandTheme = useBrandTheme();
 
   const flow = useFlowStore(ECOIMAGEN_FLOW_CATALOG, isCompactViewport);
 
@@ -107,6 +110,25 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <main className="relative h-[100dvh] w-screen overflow-hidden">
+        {/* Botón flotante de tema Claro / Azul siempre disponible en la portada inicial */}
+        <AnimatePresence>
+          {flow.isIntroState && (
+            <motion.div
+              key="intro-theme-toggle"
+              initial={{ opacity: 0, y: -12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.28 }}
+              className="fixed top-3 right-3 z-30 sm:top-4 sm:right-4"
+            >
+              <BrandThemeToggle
+                theme={brandTheme.theme}
+                onToggle={brandTheme.toggleTheme}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {/* En la portada inicial (solo círculo + nombre arriba), los controles aparecen suavemente tras el clic */}
         <AnimatePresence>
           {!flow.isIntroState && (
@@ -124,6 +146,8 @@ export function App() {
                 totalCount={ECOIMAGEN_FLOW_CATALOG.nodes.length}
                 behavior={flow.state.behavior}
                 orientation={flow.state.orientation}
+                theme={brandTheme.theme}
+                onToggleTheme={brandTheme.toggleTheme}
                 onOpenSearch={() => setSearchOpen(true)}
                 onOpenCups={() => setCupsOpen(true)}
                 onOpenCurrentStage={() => flow.openNodeStage(flow.selectedNode.id)}
@@ -134,6 +158,7 @@ export function App() {
               <SedeFilterStrip
                 sedes={ECOIMAGEN_FLOW_CATALOG.sedes}
                 activeSede={flow.state.activeSede}
+                isBlueTheme={brandTheme.isBlueTheme}
                 onToggleSede={flow.toggleSede}
                 onClearSede={flow.clearSede}
               />
@@ -147,6 +172,7 @@ export function App() {
           orientation={flow.state.orientation}
           viewport={camera.viewport}
           isIntroState={flow.isIntroState}
+          isBlueTheme={brandTheme.isBlueTheme}
           organizationName={ECOIMAGEN_FLOW_CATALOG.organizationName}
           organizationSubtitle={ECOIMAGEN_FLOW_CATALOG.organizationSubtitle}
           parentTitle={centerParentTitle}
@@ -168,6 +194,7 @@ export function App() {
           childrenNodes={flow.activeStageChildren}
           sedes={ECOIMAGEN_FLOW_CATALOG.sedes}
           activeSede={flow.state.activeSede}
+          isBlueTheme={brandTheme.isBlueTheme}
           onToggleSede={flow.toggleSede}
           onClose={flow.closeStage}
           onPopStage={flow.popStage}
@@ -190,6 +217,7 @@ export function App() {
                 breadcrumbs={flow.breadcrumbs}
                 guidedPosition={flow.guidedPosition}
                 scale={camera.viewport.scale}
+                isBlueTheme={brandTheme.isBlueTheme}
                 emergencyBannerTitle={ECOIMAGEN_FLOW_CATALOG.emergencyBannerTitle}
                 emergencyBannerDetail={ECOIMAGEN_FLOW_CATALOG.emergencyBannerDetail}
                 onSelectBreadcrumb={(nodeId) => flow.revealNode(nodeId, false)}
@@ -208,6 +236,7 @@ export function App() {
         <QuickSearchModal
           open={searchOpen}
           catalog={ECOIMAGEN_FLOW_CATALOG}
+          isBlueTheme={brandTheme.isBlueTheme}
           onClose={() => setSearchOpen(false)}
           onSelectNode={(nodeId) =>
             flow.isIntroState
@@ -218,6 +247,7 @@ export function App() {
 
         <CupsDirectoryModal
           open={cupsOpen}
+          isBlueTheme={brandTheme.isBlueTheme}
           onClose={() => setCupsOpen(false)}
         />
       </main>

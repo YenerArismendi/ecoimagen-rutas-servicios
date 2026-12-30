@@ -5,6 +5,7 @@ import { CUPS_DIRECTORY } from '../../data/cups-directory.data';
 
 interface CupsDirectoryModalProps {
   readonly open: boolean;
+  readonly isBlueTheme: boolean;
   readonly onClose: () => void;
 }
 
@@ -16,7 +17,11 @@ function normalize(value: string): string {
     .trim();
 }
 
-export function CupsDirectoryModal({ open, onClose }: CupsDirectoryModalProps) {
+export function CupsDirectoryModal({
+  open,
+  isBlueTheme,
+  onClose,
+}: CupsDirectoryModalProps) {
   const [query, setQuery] = useState('');
 
   const filtered = useMemo(() => {
@@ -50,9 +55,19 @@ export function CupsDirectoryModal({ open, onClose }: CupsDirectoryModalProps) {
             exit={{ opacity: 0, scale: 0.96, y: 20 }}
             transition={{ type: 'spring', stiffness: 300, damping: 28 }}
             onClick={(e) => e.stopPropagation()}
-            className="flex h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-t-[24px] border border-white/80 bg-white pb-[env(safe-area-inset-bottom)] shadow-2xl sm:h-[84vh] sm:rounded-[26px] sm:pb-0"
+            className={`flex h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-t-[24px] border pb-[env(safe-area-inset-bottom)] shadow-2xl sm:h-[84vh] sm:rounded-[26px] sm:pb-0 ${
+              isBlueTheme
+                ? 'border-white/30 bg-[#08284e] text-white'
+                : 'border-white/80 bg-white text-[#0b2a4d]'
+            }`}
           >
-            <div className="flex items-start justify-between gap-3 bg-gradient-to-r from-[#0a3362] to-[#0b5cab] px-4 py-4 text-white sm:gap-4 sm:px-6 sm:py-5">
+            <div
+              className={`flex items-start justify-between gap-3 px-4 py-4 sm:gap-4 sm:px-6 sm:py-5 ${
+                isBlueTheme
+                  ? 'border-b border-white/15 bg-[#0a3362] text-white'
+                  : 'bg-gradient-to-r from-[#0a3362] to-[#0b5cab] text-white'
+              }`}
+            >
               <div className="flex items-start gap-3">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/18">
                   <BookOpen className="h-5 w-5" />
@@ -76,17 +91,43 @@ export function CupsDirectoryModal({ open, onClose }: CupsDirectoryModalProps) {
               </button>
             </div>
 
-            <div className="border-b border-slate-200/80 bg-[#f4f8fd] px-6 py-3.5">
-              <div className="flex items-center gap-2.5 rounded-2xl border border-[#0b5cab]/25 bg-white px-3.5 py-2.5 shadow-2xs">
-                <Search className="h-4 w-4 text-[#0b5cab]" />
+            <div
+              className={`border-b px-6 py-3.5 ${
+                isBlueTheme
+                  ? 'border-white/15 bg-[#0b3566]'
+                  : 'border-slate-200/80 bg-[#f4f8fd]'
+              }`}
+            >
+              <div
+                className={`flex items-center gap-2.5 rounded-2xl border px-3.5 py-2.5 shadow-2xs ${
+                  isBlueTheme
+                    ? 'border-white/25 bg-[#08284e]'
+                    : 'border-[#0b5cab]/25 bg-white'
+                }`}
+              >
+                <Search
+                  className={`h-4 w-4 ${
+                    isBlueTheme ? 'text-white' : 'text-[#0b5cab]'
+                  }`}
+                />
                 <input
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Buscar por código (ej. 881332) o descripción (ej. ecografía, mamografía, troponina)..."
-                  className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                  className={`w-full bg-transparent text-sm focus:outline-none ${
+                    isBlueTheme
+                      ? 'text-white placeholder:text-blue-200/70'
+                      : 'text-slate-900 placeholder:text-slate-400'
+                  }`}
                 />
-                <span className="font-mono-code shrink-0 rounded-full bg-[#dfecfa] px-2.5 py-0.5 text-[11px] font-bold text-[#0a3362]">
+                <span
+                  className={`font-mono-code shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                    isBlueTheme
+                      ? 'bg-white text-[#0a3362]'
+                      : 'bg-[#dfecfa] text-[#0a3362]'
+                  }`}
+                >
                   {filtered.length} resultados
                 </span>
               </div>
@@ -94,27 +135,57 @@ export function CupsDirectoryModal({ open, onClose }: CupsDirectoryModalProps) {
 
             <div className="slim-scroll flex-1 overflow-y-auto px-6 py-3">
               {filtered.length === 0 ? (
-                <p className="py-12 text-center text-sm text-slate-500">
+                <p
+                  className={`py-12 text-center text-sm ${
+                    isBlueTheme ? 'text-blue-100/80' : 'text-slate-500'
+                  }`}
+                >
                   Ningún código coincide con “{query}”. Prueba con otra palabra.
                 </p>
               ) : (
                 <table className="w-full border-collapse text-left text-sm">
-                  <thead className="sticky top-0 bg-white">
-                    <tr className="border-b-2 border-[#0a3362]/15 text-xs tracking-wider text-[#0a3362] uppercase">
+                  <thead
+                    className={`sticky top-0 ${
+                      isBlueTheme ? 'bg-[#08284e]' : 'bg-white'
+                    }`}
+                  >
+                    <tr
+                      className={`border-b-2 text-xs tracking-wider uppercase ${
+                        isBlueTheme
+                          ? 'border-white/20 text-white'
+                          : 'border-[#0a3362]/15 text-[#0a3362]'
+                      }`}
+                    >
                       <th className="py-2.5 pr-4 font-bold">Código</th>
                       <th className="py-2.5 font-bold">Descripción oficial</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody
+                    className={`divide-y ${
+                      isBlueTheme ? 'divide-white/10' : 'divide-slate-100'
+                    }`}
+                  >
                     {filtered.map((entry) => (
                       <tr
                         key={entry.code}
-                        className="transition-colors hover:bg-[#f1f6fc]"
+                        className={`transition-colors ${
+                          isBlueTheme
+                            ? 'hover:bg-white/10'
+                            : 'hover:bg-[#f1f6fc]'
+                        }`}
                       >
-                        <td className="font-mono-code py-2.5 pr-4 font-bold whitespace-nowrap text-[#0b5cab]">
+                        <td
+                          className={`font-mono-code py-2.5 pr-4 font-bold whitespace-nowrap ${
+                            isBlueTheme ? 'text-sky-200' : 'text-[#0b5cab]'
+                          }`}
+                        >
                           {entry.code}
                         </td>
-                        <td className="py-2.5 text-slate-700">
+                        <td
+                          className={`py-2.5 ${
+                            isBlueTheme ? 'text-blue-50' : 'text-slate-700'
+                          }`}
+                        >
                           {entry.description}
                         </td>
                       </tr>

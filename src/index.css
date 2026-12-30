@@ -4,6 +4,8 @@
   --bg-canvas: #f1f6fc;
   --bg-surface: rgba(255, 255, 255, 0.88);
   --bg-surface-strong: rgba(255, 255, 255, 0.96);
+  --surface-border: rgba(255, 255, 255, 0.78);
+  --surface-border-strong: rgba(255, 255, 255, 0.88);
   --ink-primary: #0b2a4d;
   --ink-navy: #0a3362;
   --ink-secondary: #4c627d;
@@ -11,6 +13,20 @@
   --brand-vivo: #0066ff;
   --shadow-soft: 0 12px 32px -12px rgba(10, 51, 98, 0.12), 0 2px 8px -2px rgba(10, 51, 98, 0.05);
   --shadow-elevated: 0 24px 48px -16px rgba(11, 92, 171, 0.20), 0 8px 20px -6px rgba(10, 51, 98, 0.08);
+}
+
+/* Modo Azul Corporativo Ecoimagen (inversión limpio blanco ↔ azul del logo) */
+:root[data-theme='blue'] {
+  --bg-canvas: #0a3362;
+  --bg-surface: rgba(8, 40, 80, 0.78);
+  --bg-surface-strong: rgba(9, 46, 92, 0.92);
+  --surface-border: rgba(255, 255, 255, 0.22);
+  --surface-border-strong: rgba(255, 255, 255, 0.34);
+  --ink-primary: #ffffff;
+  --ink-navy: #ffffff;
+  --ink-secondary: #dbeafe;
+  --shadow-soft: 0 14px 36px -12px rgba(3, 15, 34, 0.45), 0 2px 8px -2px rgba(3, 15, 34, 0.30);
+  --shadow-elevated: 0 24px 52px -14px rgba(2, 12, 28, 0.62), 0 8px 22px -6px rgba(3, 15, 34, 0.40);
 }
 
 * {
@@ -33,6 +49,7 @@ body,
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
+  transition: background-color 350ms ease, color 300ms ease;
 }
 
 .font-display {
@@ -47,16 +64,53 @@ body,
   background: var(--bg-surface);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.78);
+  border: 1px solid var(--surface-border);
   box-shadow: var(--shadow-soft);
+  transition: background-color 300ms ease, border-color 300ms ease;
 }
 
 .glass-panel-strong {
   background: var(--bg-surface-strong);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.88);
+  border: 1px solid var(--surface-border-strong);
   box-shadow: var(--shadow-elevated);
+  transition: background-color 300ms ease, border-color 300ms ease;
+}
+
+/* Inversión limpia de utilidades azules/blancas dentro de componentes temáticos en modo Azul */
+:root[data-theme='blue'] .eco-surface {
+  background-color: #0b396d;
+  color: #ffffff;
+}
+
+:root[data-theme='blue'] .eco-card {
+  background-color: rgba(11, 61, 118, 0.72);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+:root[data-theme='blue'] .eco-ink {
+  color: #ffffff !important;
+}
+
+:root[data-theme='blue'] .eco-subink {
+  color: rgba(219, 234, 254, 0.88) !important;
+}
+
+:root[data-theme='blue'] .eco-chip {
+  background-color: rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+}
+
+:root[data-theme='blue'] .eco-btn-invert {
+  background-color: #ffffff !important;
+  color: #0a3362 !important;
+}
+
+:root[data-theme='blue'] .eco-btn-invert:hover {
+  background-color: #dbeafe !important;
+  color: #0a3362 !important;
 }
 
 @keyframes edgeFlowDash {
@@ -95,11 +149,14 @@ body,
   background: transparent;
 }
 .slim-scroll::-webkit-scrollbar-thumb {
-  background: rgba(11, 92, 171, 0.22);
+  background: rgba(11, 92, 171, 0.24);
   border-radius: 9999px;
 }
+:root[data-theme='blue'] .slim-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.28);
+}
 .slim-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(11, 92, 171, 0.4);
+  background: rgba(11, 92, 171, 0.42);
 }
 
 .no-scrollbar {

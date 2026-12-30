@@ -27,6 +27,7 @@ interface ExpandedNodeStageProps {
   readonly childrenNodes: readonly FlowNodeContract[];
   readonly sedes: readonly SedeInfo[];
   readonly activeSede: SedeCode | null;
+  readonly isBlueTheme: boolean;
   readonly onToggleSede: (code: SedeCode) => void;
   readonly onClose: () => void;
   readonly onPopStage: () => void;
@@ -44,6 +45,7 @@ export function ExpandedNodeStage({
   childrenNodes,
   sedes,
   activeSede,
+  isBlueTheme,
   onToggleSede,
   onClose,
   onPopStage,
@@ -107,11 +109,21 @@ export function ExpandedNodeStage({
               mass: 0.85,
             }}
             onClick={(event) => event.stopPropagation()}
-            className="flex h-[94dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-[26px] border border-white/75 bg-[#f4f8fd] pb-[env(safe-area-inset-bottom)] shadow-2xl sm:h-[90vh] sm:rounded-[28px] sm:pb-0"
+            className={`flex h-[94dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-[26px] border pb-[env(safe-area-inset-bottom)] shadow-2xl sm:h-[90vh] sm:rounded-[28px] sm:pb-0 ${
+              isBlueTheme
+                ? 'border-white/30 bg-[#0b3566]'
+                : 'border-white/75 bg-[#f4f8fd]'
+            }`}
           >
             {/* Barra superior de Pestañas de Presentación (visible al abrir cualquier derivación) */}
             {isInDerivation && (
-              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200/80 bg-white px-3 py-2 sm:px-6">
+              <div
+                className={`flex shrink-0 items-center justify-between gap-2 border-b px-3 py-2 sm:px-6 ${
+                  isBlueTheme
+                    ? 'border-white/15 bg-[#08284e]'
+                    : 'border-slate-200/80 bg-white'
+                }`}
+              >
                 <div
                   role="tablist"
                   aria-label="Pestañas abiertas en la presentación"
@@ -126,7 +138,11 @@ export function ExpandedNodeStage({
                         className="flex shrink-0 items-center gap-1"
                       >
                         {idx > 0 && (
-                          <ChevronRight className="h-3.5 w-3.5 text-slate-300" />
+                          <ChevronRight
+                            className={`h-3.5 w-3.5 ${
+                              isBlueTheme ? 'text-white/35' : 'text-slate-300'
+                            }`}
+                          />
                         )}
                         <button
                           type="button"
@@ -135,11 +151,15 @@ export function ExpandedNodeStage({
                           onClick={() => onSelectTrailIndex(idx)}
                           className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold transition-all ${
                             isCurrent
-                              ? 'text-white shadow-xs'
-                              : 'bg-slate-100 text-[#0a3362] hover:bg-[#dfecfa]'
+                              ? isBlueTheme
+                                ? 'bg-white text-[#0a3362] shadow-xs'
+                                : 'text-white shadow-xs'
+                              : isBlueTheme
+                                ? 'bg-white/12 text-white hover:bg-white/22'
+                                : 'bg-slate-100 text-[#0a3362] hover:bg-[#dfecfa]'
                           }`}
                           style={
-                            isCurrent
+                            isCurrent && !isBlueTheme
                               ? { backgroundColor: tabPalette.accent }
                               : undefined
                           }
@@ -157,7 +177,11 @@ export function ExpandedNodeStage({
                   <button
                     type="button"
                     onClick={onPopStage}
-                    className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-[#0a3362] px-3 py-1.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0b5cab]"
+                    className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold shadow-xs transition-colors ${
+                      isBlueTheme
+                        ? 'bg-white text-[#0a3362] hover:bg-blue-50'
+                        : 'bg-[#0a3362] text-white hover:bg-[#0b5cab]'
+                    }`}
                     title={`Volver a ${previousStageNode.title} (Backspace)`}
                   >
                     <ArrowLeft className="h-3.5 w-3.5" />
@@ -391,11 +415,21 @@ export function ExpandedNodeStage({
 
             {/* Pie fijo de retorno rápido (ideal en móvil y presentaciones largas) */}
             {isInDerivation && previousStageNode && (
-              <div className="flex shrink-0 items-center justify-between gap-2 border-t border-slate-200/80 bg-white px-4 py-2.5 sm:px-7">
+              <div
+                className={`flex shrink-0 items-center justify-between gap-2 border-t px-4 py-2.5 sm:px-7 ${
+                  isBlueTheme
+                    ? 'border-white/15 bg-[#08284e]'
+                    : 'border-slate-200/80 bg-white'
+                }`}
+              >
                 <button
                   type="button"
                   onClick={onPopStage}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#0a3362] px-4 py-2 text-xs font-extrabold text-white shadow-sm transition-colors hover:bg-[#0b5cab]"
+                  className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold shadow-sm transition-colors ${
+                    isBlueTheme
+                      ? 'bg-white text-[#0a3362] hover:bg-blue-50'
+                      : 'bg-[#0a3362] text-white hover:bg-[#0b5cab]'
+                  }`}
                 >
                   <ArrowLeft className="h-4 w-4" />
                   <span>Regresar a {previousStageNode.title}</span>
@@ -405,7 +439,11 @@ export function ExpandedNodeStage({
                   <button
                     type="button"
                     onClick={() => onSelectTrailIndex(0)}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#0b5cab]/25 bg-[#f1f6fc] px-3 py-2 text-xs font-bold text-[#0a3362] transition-colors hover:bg-[#dfecfa]"
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors ${
+                      isBlueTheme
+                        ? 'border-white/25 bg-white/12 text-white hover:bg-white/22'
+                        : 'border-[#0b5cab]/25 bg-[#f1f6fc] text-[#0a3362] hover:bg-[#dfecfa]'
+                    }`}
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     <span className="hidden sm:inline">

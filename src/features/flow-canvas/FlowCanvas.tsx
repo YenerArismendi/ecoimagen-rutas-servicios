@@ -19,6 +19,7 @@ interface FlowCanvasProps {
   readonly orientation: FlowOrientation;
   readonly viewport: CanvasViewportState;
   readonly isIntroState: boolean;
+  readonly isBlueTheme: boolean;
   readonly organizationName: string;
   readonly organizationSubtitle: string;
   readonly parentTitle: string;
@@ -44,6 +45,7 @@ export function FlowCanvas({
   orientation,
   viewport,
   isIntroState,
+  isBlueTheme,
   organizationName,
   organizationSubtitle,
   parentTitle,
@@ -74,7 +76,11 @@ export function FlowCanvas({
       }`}
       {...handlers}
     >
-      <AmbientBackdrop viewport={viewport} isIntroState={isIntroState} />
+      <AmbientBackdrop
+        viewport={viewport}
+        isIntroState={isIntroState}
+        isBlueTheme={isBlueTheme}
+      />
 
       <div
         className="absolute top-0 left-0 origin-top-left will-change-transform"
@@ -85,7 +91,11 @@ export function FlowCanvas({
             : 'none',
         }}
       >
-        <FlowEdgeLayer edges={layout.edges} orientation={orientation} />
+        <FlowEdgeLayer
+          edges={layout.edges}
+          orientation={orientation}
+          isBlueTheme={isBlueTheme}
+        />
 
         <AnimatePresence>
           {layout.nodes.map((item) => {
@@ -97,6 +107,7 @@ export function FlowCanvas({
                     item={item}
                     organizationName={organizationName}
                     organizationSubtitle={organizationSubtitle}
+                    isBlueTheme={isBlueTheme}
                     onClickLogo={() => onClickNode(item.node.id)}
                   />
                 );
@@ -106,6 +117,7 @@ export function FlowCanvas({
                   key={item.node.id}
                   item={item}
                   parentTitle={parentTitle}
+                  isBlueTheme={isBlueTheme}
                   onStepBack={onStepBack}
                   onExpandStage={onExpandStage}
                 />
@@ -119,6 +131,7 @@ export function FlowCanvas({
                 orientation={orientation}
                 sedesMap={sedesMap}
                 activeSede={activeSede}
+                isBlueTheme={isBlueTheme}
                 onClickNode={onClickNode}
                 onExpandStage={onExpandStage}
               />

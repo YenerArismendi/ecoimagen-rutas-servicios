@@ -6,6 +6,7 @@ import { resolveCupsCode } from '../../data/cups-directory.data';
 interface SedeFilterStripProps {
   readonly sedes: readonly SedeInfo[];
   readonly activeSede: SedeCode | null;
+  readonly isBlueTheme: boolean;
   readonly onToggleSede: (code: SedeCode) => void;
   readonly onClearSede: () => void;
 }
@@ -13,6 +14,7 @@ interface SedeFilterStripProps {
 export function SedeFilterStrip({
   sedes,
   activeSede,
+  isBlueTheme,
   onToggleSede,
   onClearSede,
 }: SedeFilterStripProps) {
@@ -26,8 +28,16 @@ export function SedeFilterStrip({
         aria-label="Filtrar servicios por sede"
         className="glass-panel no-scrollbar pointer-events-auto flex max-w-full items-center gap-1.5 overflow-x-auto rounded-2xl px-2 py-1.5 sm:px-2.5"
       >
-        <span className="hidden items-center gap-1 pl-1 text-[11px] font-bold tracking-wide text-[#0a3362]/75 uppercase sm:inline-flex">
-          <MapPin className="h-3.5 w-3.5 text-[#0b5cab]" />
+        <span
+          className={`hidden items-center gap-1 pl-1 text-[11px] font-bold tracking-wide uppercase sm:inline-flex ${
+            isBlueTheme ? 'text-white/90' : 'text-[#0a3362]/75'
+          }`}
+        >
+          <MapPin
+            className={`h-3.5 w-3.5 ${
+              isBlueTheme ? 'text-white' : 'text-[#0b5cab]'
+            }`}
+          />
           Sedes:
         </span>
 
@@ -42,27 +52,50 @@ export function SedeFilterStrip({
               className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-bold transition-all duration-200"
               style={
                 isPressed
-                  ? {
-                      backgroundColor: sede.color,
-                      color: '#ffffff',
-                      boxShadow: `0 6px 16px -6px ${sede.color}`,
-                    }
-                  : {
-                      backgroundColor: sede.softBg,
-                      color: sede.color,
-                    }
+                  ? isBlueTheme
+                    ? {
+                        backgroundColor: '#ffffff',
+                        color: '#0a3362',
+                        boxShadow: '0 6px 16px -6px rgba(0,0,0,0.45)',
+                      }
+                    : {
+                        backgroundColor: sede.color,
+                        color: '#ffffff',
+                        boxShadow: `0 6px 16px -6px ${sede.color}`,
+                      }
+                  : isBlueTheme
+                    ? {
+                        backgroundColor: 'rgba(255, 255, 255, 0.14)',
+                        color: '#ffffff',
+                      }
+                    : {
+                        backgroundColor: sede.softBg,
+                        color: sede.color,
+                      }
               }
             >
               <span
                 className="h-2 w-2 rounded-full"
                 style={{
-                  backgroundColor: isPressed ? '#ffffff' : sede.color,
+                  backgroundColor: isPressed
+                    ? isBlueTheme
+                      ? sede.color
+                      : '#ffffff'
+                    : isBlueTheme
+                      ? '#ffffff'
+                      : sede.color,
                 }}
               />
               <span>{sede.name}</span>
               <span
                 className={`hidden text-[10.5px] font-medium md:inline ${
-                  isPressed ? 'text-white/85' : 'text-slate-500'
+                  isPressed
+                    ? isBlueTheme
+                      ? 'text-[#4c627d]'
+                      : 'text-white/85'
+                    : isBlueTheme
+                      ? 'text-blue-100/80'
+                      : 'text-slate-500'
                 }`}
               >
                 · {sede.location}
@@ -100,18 +133,28 @@ export function SedeFilterStrip({
               <div>
                 <div className="flex items-center gap-2">
                   <h2
-                    className="font-display text-sm font-extrabold"
-                    style={{ color: currentSede.color }}
+                    className={`font-display text-sm font-extrabold ${
+                      isBlueTheme ? 'text-white' : ''
+                    }`}
+                    style={isBlueTheme ? undefined : { color: currentSede.color }}
                   >
                     Sede {currentSede.name}
                   </h2>
-                  <span className="text-xs text-slate-500">
+                  <span
+                    className={`text-xs ${
+                      isBlueTheme ? 'text-blue-100/80' : 'text-slate-500'
+                    }`}
+                  >
                     {currentSede.location} · {currentSede.services.length}{' '}
                     servicios
                   </span>
                 </div>
                 {currentSede.note && (
-                  <p className="mt-1 text-xs leading-snug font-medium text-slate-700">
+                  <p
+                    className={`mt-1 text-xs leading-snug font-medium ${
+                      isBlueTheme ? 'text-blue-50' : 'text-slate-700'
+                    }`}
+                  >
                     {currentSede.note}
                   </p>
                 )}
@@ -121,21 +164,37 @@ export function SedeFilterStrip({
                 type="button"
                 onClick={onClearSede}
                 aria-label="Cerrar resumen de sede"
-                className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                className={`flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full ${
+                  isBlueTheme
+                    ? 'text-blue-100 hover:bg-white/15 hover:text-white'
+                    : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700'
+                }`}
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="slim-scroll max-h-[36dvh] overflow-y-auto border-t border-slate-200/70 px-3.5 py-2.5 sm:max-h-40 sm:px-4">
+            <div
+              className={`slim-scroll max-h-[36dvh] overflow-y-auto border-t px-3.5 py-2.5 sm:max-h-40 sm:px-4 ${
+                isBlueTheme ? 'border-white/15' : 'border-slate-200/70'
+              }`}
+            >
               <div className="grid grid-cols-1 gap-x-4 gap-y-1 text-xs sm:grid-cols-2 lg:grid-cols-3">
                 {currentSede.services.map((service) => (
                   <div
                     key={service}
-                    className="flex items-center justify-between gap-2 py-0.5 text-slate-700"
+                    className={`flex items-center justify-between gap-2 py-0.5 ${
+                      isBlueTheme ? 'text-white/95' : 'text-slate-700'
+                    }`}
                   >
                     <span className="truncate">{service}</span>
-                    <span className="font-mono-code shrink-0 rounded bg-[#dfecfa] px-1.5 py-0.5 text-[10px] font-semibold text-[#0a3362]">
+                    <span
+                      className={`font-mono-code shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                        isBlueTheme
+                          ? 'bg-white/18 text-white'
+                          : 'bg-[#dfecfa] text-[#0a3362]'
+                      }`}
+                    >
                       {resolveCupsCode(service)}
                     </span>
                   </div>

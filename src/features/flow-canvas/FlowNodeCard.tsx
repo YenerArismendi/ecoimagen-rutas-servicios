@@ -15,6 +15,7 @@ interface FlowNodeCardProps {
   readonly orientation: FlowOrientation;
   readonly sedesMap: ReadonlyMap<SedeCode, SedeInfo>;
   readonly activeSede: SedeCode | null;
+  readonly isBlueTheme: boolean;
   readonly onClickNode: (nodeId: string) => void;
   readonly onExpandStage: (nodeId: string) => void;
 }
@@ -24,6 +25,7 @@ export const FlowNodeCard = memo(function FlowNodeCard({
   orientation,
   sedesMap,
   activeSede,
+  isBlueTheme,
   onClickNode,
   onExpandStage,
 }: FlowNodeCardProps) {
@@ -109,33 +111,47 @@ export const FlowNodeCard = memo(function FlowNodeCard({
           }}
           aria-expanded={hasChildren ? isExpanded : undefined}
           aria-current={isSelected ? 'step' : undefined}
-          className={`group relative flex h-full w-full cursor-pointer items-center overflow-hidden rounded-full text-left transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0b5cab]/70 ${
+          className={`group relative flex h-full w-full cursor-pointer items-center overflow-hidden rounded-full text-left transition-all duration-300 focus:outline-none focus-visible:ring-2 ${
             isDenseMobilePill ? 'gap-2 px-2' : 'gap-3 px-2.5'
           } ${
-            isSelected
-              ? 'glass-panel-strong'
-              : 'glass-panel hover:-translate-y-0.5 hover:bg-white'
+            isBlueTheme
+              ? isSelected
+                ? 'glass-panel-strong focus-visible:ring-white/80'
+                : 'glass-panel hover:-translate-y-0.5 hover:bg-[#0d4482]/90 focus-visible:ring-white/80'
+              : isSelected
+                ? 'glass-panel-strong focus-visible:ring-[#0b5cab]/70'
+                : 'glass-panel hover:-translate-y-0.5 hover:bg-white focus-visible:ring-[#0b5cab]/70'
           }`}
           style={{
-            borderColor: isSelected
-              ? palette.accent
-              : isOnActivePath
-                ? palette.border
-                : 'rgba(255, 255, 255, 0.88)',
+            borderColor: isBlueTheme
+              ? isSelected
+                ? '#ffffff'
+                : 'rgba(255, 255, 255, 0.3)'
+              : isSelected
+                ? palette.accent
+                : isOnActivePath
+                  ? palette.border
+                  : 'rgba(255, 255, 255, 0.88)',
             borderWidth: isSelected ? '2px' : '1.5px',
             boxShadow: isSelected
-              ? `0 20px 40px -14px ${palette.glow}, 0 4px 12px -4px rgba(10, 51, 98, 0.12)`
+              ? isBlueTheme
+                ? '0 20px 42px -12px rgba(2, 12, 28, 0.65), 0 0 0 1px rgba(255,255,255,0.45)'
+                : `0 20px 40px -14px ${palette.glow}, 0 4px 12px -4px rgba(10, 51, 98, 0.12)`
               : undefined,
           }}
         >
           {/* Viñeta circular luminosa izquierda con ícono */}
           <div
-            className={`flex shrink-0 items-center justify-center rounded-full text-white shadow-sm transition-transform duration-300 group-hover:scale-105 ${
+            className={`flex shrink-0 items-center justify-center rounded-full shadow-sm transition-transform duration-300 group-hover:scale-105 ${
               isDenseMobilePill ? 'h-9 w-9' : 'h-12 w-12'
-            }`}
-            style={{
-              background: `linear-gradient(135deg, ${palette.gradientFrom} 0%, ${palette.gradientTo} 100%)`,
-            }}
+            } ${isBlueTheme ? 'bg-white text-[#0a3362]' : 'text-white'}`}
+            style={
+              isBlueTheme
+                ? undefined
+                : {
+                    background: `linear-gradient(135deg, ${palette.gradientFrom} 0%, ${palette.gradientTo} 100%)`,
+                  }
+            }
           >
             <CategoryIcon
               icon={node.icon}
@@ -149,8 +165,10 @@ export const FlowNodeCard = memo(function FlowNodeCard({
             {!isDenseMobilePill && (
               <div className="flex items-center gap-1.5">
                 <span
-                  className="truncate text-[9.5px] font-extrabold tracking-wider uppercase"
-                  style={{ color: palette.accent }}
+                  className={`truncate text-[9.5px] font-extrabold tracking-wider uppercase ${
+                    isBlueTheme ? 'text-sky-200' : ''
+                  }`}
+                  style={isBlueTheme ? undefined : { color: palette.accent }}
                 >
                   {node.badge}
                 </span>
@@ -171,7 +189,9 @@ export const FlowNodeCard = memo(function FlowNodeCard({
               </div>
             )}
             <h3
-              className={`font-display leading-tight font-extrabold text-[#0b2a4d] ${
+              className={`font-display leading-tight font-extrabold ${
+                isBlueTheme ? 'text-white' : 'text-[#0b2a4d]'
+              } ${
                 isDenseMobilePill
                   ? 'line-clamp-2 text-[11.5px]'
                   : 'truncate text-[13.5px]'
@@ -180,7 +200,11 @@ export const FlowNodeCard = memo(function FlowNodeCard({
               {node.title}
             </h3>
             {!isDenseMobilePill && (
-              <p className="truncate text-[10.5px] text-slate-500">
+              <p
+                className={`truncate text-[10.5px] ${
+                  isBlueTheme ? 'text-blue-100/80' : 'text-slate-500'
+                }`}
+              >
                 {node.subtitle}
               </p>
             )}
@@ -193,9 +217,11 @@ export const FlowNodeCard = memo(function FlowNodeCard({
                 <>
                   <span
                     className={`flex h-6 items-center gap-0.5 rounded-full px-2 text-[10.5px] font-extrabold transition-colors ${
-                      isExpanded
-                        ? 'bg-[#0a3362] text-white'
-                        : 'bg-[#dfecfa] text-[#0a3362] group-hover:bg-[#0b5cab] group-hover:text-white'
+                      isBlueTheme
+                        ? 'bg-white text-[#0a3362] group-hover:bg-sky-200'
+                        : isExpanded
+                          ? 'bg-[#0a3362] text-white'
+                          : 'bg-[#dfecfa] text-[#0a3362] group-hover:bg-[#0b5cab] group-hover:text-white'
                     }`}
                   >
                     <span>{childCount}</span>
@@ -213,14 +239,22 @@ export const FlowNodeCard = memo(function FlowNodeCard({
                     }}
                     title={`Expandir ${node.title} en grande`}
                     aria-label={`Expandir ${node.title} en grande`}
-                    className="flex h-5 w-5 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors hover:bg-[#0b5cab] hover:text-white"
+                    className={`flex h-5 w-5 cursor-pointer items-center justify-center rounded-full transition-colors ${
+                      isBlueTheme
+                        ? 'bg-white/18 text-white hover:bg-white hover:text-[#0a3362]'
+                        : 'bg-slate-100 text-slate-500 hover:bg-[#0b5cab] hover:text-white'
+                    }`}
                   >
                     <Maximize2 className="h-2.5 w-2.5" />
                   </button>
                 </>
               ) : (
                 <span
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-[#dfecfa] text-[#0b5cab] transition-all group-hover:scale-105 group-hover:bg-[#0b5cab] group-hover:text-white"
+                  className={`flex h-8 w-8 items-center justify-center rounded-full transition-all group-hover:scale-105 ${
+                    isBlueTheme
+                      ? 'bg-white text-[#0a3362] group-hover:bg-sky-200'
+                      : 'bg-[#dfecfa] text-[#0b5cab] group-hover:bg-[#0b5cab] group-hover:text-white'
+                  }`}
                   title="Clic para abrir en grande"
                 >
                   <Maximize2 className="h-3.5 w-3.5" />
@@ -288,27 +322,42 @@ export const FlowNodeCard = memo(function FlowNodeCard({
         aria-current={isSelected ? 'step' : undefined}
         className={`group relative flex h-full w-full cursor-pointer flex-col justify-between overflow-hidden rounded-[20px] p-4 text-left transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0b5cab]/70 ${
           isRoot
-            ? 'text-white shadow-xl'
+            ? isBlueTheme
+              ? 'bg-white text-[#0a3362] shadow-xl'
+              : 'text-white shadow-xl'
             : isSelected
               ? 'glass-panel-strong'
-              : 'glass-panel hover:-translate-y-0.5 hover:bg-white/95'
+              : isBlueTheme
+                ? 'glass-panel hover:-translate-y-0.5 hover:bg-[#0d4482]/90'
+                : 'glass-panel hover:-translate-y-0.5 hover:bg-white/95'
         }`}
         style={
           isRoot
-            ? {
-                background: `linear-gradient(135deg, ${palette.gradientFrom} 0%, ${palette.gradientTo} 100%)`,
-                boxShadow:
-                  '0 24px 48px -14px rgba(10, 51, 98, 0.44), inset 0 1px 0 rgba(255,255,255,0.28)',
-              }
+            ? isBlueTheme
+              ? {
+                  boxShadow:
+                    '0 24px 48px -14px rgba(2, 12, 28, 0.55), 0 0 0 2px rgba(255,255,255,0.4)',
+                }
+              : {
+                  background: `linear-gradient(135deg, ${palette.gradientFrom} 0%, ${palette.gradientTo} 100%)`,
+                  boxShadow:
+                    '0 24px 48px -14px rgba(10, 51, 98, 0.44), inset 0 1px 0 rgba(255,255,255,0.28)',
+                }
             : {
-                borderColor: isSelected
-                  ? palette.accent
-                  : isOnActivePath
-                    ? palette.border
-                    : 'rgba(255, 255, 255, 0.85)',
+                borderColor: isBlueTheme
+                  ? isSelected
+                    ? '#ffffff'
+                    : 'rgba(255, 255, 255, 0.28)'
+                  : isSelected
+                    ? palette.accent
+                    : isOnActivePath
+                      ? palette.border
+                      : 'rgba(255, 255, 255, 0.85)',
                 borderWidth: isSelected ? '2px' : '1px',
                 boxShadow: isSelected
-                  ? `0 22px 44px -14px ${palette.glow}, 0 4px 14px -4px rgba(10, 51, 98, 0.10)`
+                  ? isBlueTheme
+                    ? '0 22px 44px -14px rgba(2, 12, 28, 0.65)'
+                    : `0 22px 44px -14px ${palette.glow}, 0 4px 14px -4px rgba(10, 51, 98, 0.10)`
                   : undefined,
               }
         }
@@ -386,15 +435,25 @@ export const FlowNodeCard = memo(function FlowNodeCard({
           <h3
             className={`font-display line-clamp-1 font-extrabold tracking-tight ${
               isRoot
-                ? 'text-[18px] text-white'
-                : 'text-[14.5px] text-[#0b2a4d]'
+                ? isBlueTheme
+                  ? 'text-[18px] text-[#0a3362]'
+                  : 'text-[18px] text-white'
+                : isBlueTheme
+                  ? 'text-[14.5px] text-white'
+                  : 'text-[14.5px] text-[#0b2a4d]'
             }`}
           >
             {node.title}
           </h3>
           <p
             className={`mt-0.5 line-clamp-2 text-[11.5px] leading-snug ${
-              isRoot ? 'text-blue-100/95' : 'text-slate-500'
+              isRoot
+                ? isBlueTheme
+                  ? 'text-[#4c627d]'
+                  : 'text-blue-100/95'
+                : isBlueTheme
+                  ? 'text-blue-100/80'
+                  : 'text-slate-500'
             }`}
           >
             {node.subtitle}

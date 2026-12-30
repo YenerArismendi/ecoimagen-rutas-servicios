@@ -6,20 +6,20 @@ interface RadialCenterHubProps {
   readonly item: PositionedFlowNode;
   readonly organizationName: string;
   readonly organizationSubtitle: string;
+  readonly isBlueTheme: boolean;
   readonly onClickLogo: () => void;
 }
 
 /**
  * Núcleo central circular de Ecoimagen Salud:
- * - Estado inicial (contraído): muestra el título "ECOIMAGEN SALUD" arriba del círculo
- *   y el logo centrado con suaves ondas concéntricas tipo ultrasonido.
- * - Al hacer clic en el logo: oculta el nombre hacia arriba, compacta el círculo
- *   y despliega las viñetas alrededor.
+ * - En modo Claro: título y anillos en azul del logo.
+ * - En modo Azul: título, subtítulo y anillos invertidos a blanco puro.
  */
 export const RadialCenterHub = memo(function RadialCenterHub({
   item,
   organizationName,
   organizationSubtitle,
+  isBlueTheme,
   onClickLogo,
 }: RadialCenterHubProps) {
   const { x, y, width, height, isExpanded } = item;
@@ -48,18 +48,36 @@ export const RadialCenterHub = memo(function RadialCenterHub({
             transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
             className="pointer-events-none absolute bottom-[calc(100%+22px)] left-1/2 w-[316px] max-w-[92vw] -translate-x-1/2 text-center sm:bottom-[calc(100%+28px)] sm:w-[540px]"
           >
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#0b5cab]/20 bg-white/85 px-3 py-1 text-[10px] font-bold tracking-[0.14em] text-[#0b5cab] uppercase shadow-2xs backdrop-blur-md sm:px-3.5 sm:text-[11px]">
+            <span
+              className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[10px] font-bold tracking-[0.14em] uppercase shadow-2xs backdrop-blur-md transition-colors sm:px-3.5 sm:text-[11px] ${
+                isBlueTheme
+                  ? 'border-white/30 bg-white/16 text-white'
+                  : 'border-[#0b5cab]/20 bg-white/85 text-[#0b5cab]'
+              }`}
+            >
               Flujograma interactivo de atención
             </span>
             <h1
-              className="font-display mt-2.5 text-[30px] leading-[1.08] font-extrabold tracking-tight text-[#0a3362] sm:mt-3 sm:text-5xl"
-              style={{ textShadow: '0 2px 18px rgba(255, 255, 255, 0.92)' }}
+              className={`font-display mt-2.5 text-[30px] leading-[1.08] font-extrabold tracking-tight transition-colors sm:mt-3 sm:text-5xl ${
+                isBlueTheme ? 'text-white' : 'text-[#0a3362]'
+              }`}
+              style={{
+                textShadow: isBlueTheme
+                  ? '0 4px 22px rgba(4, 22, 46, 0.55)'
+                  : '0 2px 18px rgba(255, 255, 255, 0.92)',
+              }}
             >
               {organizationName}
             </h1>
             <p
-              className="mt-1.5 text-[10.5px] leading-snug font-bold tracking-[0.1em] text-[#0057d9] uppercase sm:text-[13px] sm:tracking-[0.14em]"
-              style={{ textShadow: '0 1px 12px rgba(255, 255, 255, 0.95)' }}
+              className={`mt-1.5 text-[10.5px] leading-snug font-bold tracking-[0.1em] uppercase transition-colors sm:text-[13px] sm:tracking-[0.14em] ${
+                isBlueTheme ? 'text-blue-100' : 'text-[#0057d9]'
+              }`}
+              style={{
+                textShadow: isBlueTheme
+                  ? '0 2px 14px rgba(4, 22, 46, 0.5)'
+                  : '0 1px 12px rgba(255, 255, 255, 0.95)',
+              }}
             >
               {organizationSubtitle}
             </p>
@@ -75,26 +93,35 @@ export const RadialCenterHub = memo(function RadialCenterHub({
         <motion.div
           animate={{
             scale: isExpanded ? 1.24 : [1.08, 1.32, 1.08],
-            opacity: isExpanded ? 0.32 : [0.42, 0.14, 0.42],
+            opacity: isExpanded ? 0.36 : [0.46, 0.16, 0.46],
           }}
           transition={
             isExpanded
               ? { duration: 0.45 }
               : { duration: 3.6, repeat: Infinity, ease: 'easeInOut' }
           }
-          className="absolute inset-0 rounded-full border-2 border-[#0b5cab]/35"
+          className={`absolute inset-0 rounded-full border-2 ${
+            isBlueTheme ? 'border-white/55' : 'border-[#0b5cab]/35'
+          }`}
         />
         <motion.div
           animate={{
             scale: isExpanded ? 1.5 : [1.22, 1.56, 1.22],
-            opacity: isExpanded ? 0.18 : [0.28, 0.06, 0.28],
+            opacity: isExpanded ? 0.22 : [0.32, 0.08, 0.32],
           }}
           transition={
             isExpanded
               ? { duration: 0.45 }
-              : { duration: 3.6, delay: 0.85, repeat: Infinity, ease: 'easeInOut' }
+              : {
+                  duration: 3.6,
+                  delay: 0.85,
+                  repeat: Infinity,
+                  ease: 'easeInOut',
+                }
           }
-          className="absolute inset-0 rounded-full border border-[#0066ff]/30"
+          className={`absolute inset-0 rounded-full border ${
+            isBlueTheme ? 'border-white/40' : 'border-[#0066ff]/30'
+          }`}
         />
         {isExpanded && (
           <motion.div
@@ -102,7 +129,9 @@ export const RadialCenterHub = memo(function RadialCenterHub({
             animate={{ scale: 4.5, opacity: 0.35 }}
             exit={{ scale: 0.6, opacity: 0 }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-0 rounded-full border border-dashed border-[#0b5cab]/25"
+            className={`absolute inset-0 rounded-full border border-dashed ${
+              isBlueTheme ? 'border-white/30' : 'border-[#0b5cab]/25'
+            }`}
           />
         )}
       </div>
@@ -124,9 +153,12 @@ export const RadialCenterHub = memo(function RadialCenterHub({
             ? 'Clic en el logo para recoger todo al inicio'
             : 'Haz clic en el logo para desplegar las rutas'
         }
-        className="group relative flex h-full w-full cursor-pointer items-center justify-center rounded-full border-[3px] border-white bg-white/95 p-5 shadow-[0_24px_60px_-14px_rgba(10,51,98,0.34),0_0_0_1px_rgba(11,92,171,0.16)] backdrop-blur-xl transition-shadow duration-300 hover:shadow-[0_28px_72px_-12px_rgba(0,102,255,0.42),0_0_0_2px_rgba(11,92,171,0.35)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#0b5cab]/40"
+        className={`group relative flex h-full w-full cursor-pointer items-center justify-center rounded-full border-[3px] border-white bg-white/95 p-5 backdrop-blur-xl transition-shadow duration-300 focus:outline-none focus-visible:ring-4 ${
+          isBlueTheme
+            ? 'shadow-[0_24px_64px_-12px_rgba(2,12,28,0.65),0_0_0_2px_rgba(255,255,255,0.45)] hover:shadow-[0_28px_72px_-10px_rgba(56,189,248,0.45),0_0_0_3px_rgba(255,255,255,0.8)] focus-visible:ring-white/50'
+            : 'shadow-[0_24px_60px_-14px_rgba(10,51,98,0.34),0_0_0_1px_rgba(11,92,171,0.16)] hover:shadow-[0_28px_72px_-12px_rgba(0,102,255,0.42),0_0_0_2px_rgba(11,92,171,0.35)] focus-visible:ring-[#0b5cab]/40'
+        }`}
       >
-        {/* Brillo radial interno muy suave */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-2 rounded-full opacity-75"
@@ -160,7 +192,13 @@ export const RadialCenterHub = memo(function RadialCenterHub({
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             className="pointer-events-none absolute top-[calc(100%+26px)] left-1/2 w-max -translate-x-1/2 text-center"
           >
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#0b5cab]/20 bg-white/88 px-4 py-2 text-xs font-bold text-[#0a3362] shadow-sm backdrop-blur-md">
+            <div
+              className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold shadow-sm backdrop-blur-md transition-colors ${
+                isBlueTheme
+                  ? 'border-white/40 bg-white text-[#0a3362]'
+                  : 'border-[#0b5cab]/20 bg-white/88 text-[#0a3362]'
+              }`}
+            >
               <span className="h-2 w-2 animate-ping rounded-full bg-[#0066ff]" />
               <span>Haz clic en el logo para iniciar</span>
             </div>
@@ -170,4 +208,3 @@ export const RadialCenterHub = memo(function RadialCenterHub({
     </motion.div>
   );
 });
-

@@ -9,6 +9,7 @@ import { BRANCH_THEME_PALETTES } from '../../data/ecoimagen-routes.data';
 interface FlowEdgeLayerProps {
   readonly edges: readonly PositionedFlowEdge[];
   readonly orientation: FlowOrientation;
+  readonly isBlueTheme: boolean;
 }
 
 function buildCubicPath(
@@ -47,6 +48,7 @@ function buildCubicPath(
 export const FlowEdgeLayer = memo(function FlowEdgeLayer({
   edges,
   orientation,
+  isBlueTheme,
 }: FlowEdgeLayerProps) {
   return (
     <svg
@@ -68,6 +70,10 @@ export const FlowEdgeLayer = memo(function FlowEdgeLayer({
       {edges.map((edge) => {
         const palette = BRANCH_THEME_PALETTES[edge.theme];
         const pathD = buildCubicPath(edge, orientation);
+        const activeStroke = isBlueTheme ? '#ffffff' : palette.edgeActive;
+        const idleStroke = isBlueTheme
+          ? 'rgba(255, 255, 255, 0.34)'
+          : palette.edgeIdle;
 
         return (
           <g key={edge.id}>
@@ -75,10 +81,10 @@ export const FlowEdgeLayer = memo(function FlowEdgeLayer({
               <motion.path
                 d={pathD}
                 fill="none"
-                stroke={palette.edgeActive}
+                stroke={activeStroke}
                 strokeWidth={7}
                 strokeLinecap="round"
-                opacity={0.14}
+                opacity={isBlueTheme ? 0.18 : 0.14}
                 initial={{ pathLength: 0 }}
                 animate={{ pathLength: 1 }}
                 transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
@@ -88,7 +94,7 @@ export const FlowEdgeLayer = memo(function FlowEdgeLayer({
             <motion.path
               d={pathD}
               fill="none"
-              stroke={edge.isActive ? palette.edgeActive : palette.edgeIdle}
+              stroke={edge.isActive ? activeStroke : idleStroke}
               strokeWidth={edge.isActive ? 2.6 : 1.9}
               strokeLinecap="round"
               filter={edge.isActive ? 'url(#eco-edge-glow)' : undefined}
@@ -101,7 +107,7 @@ export const FlowEdgeLayer = memo(function FlowEdgeLayer({
               <path
                 d={pathD}
                 fill="none"
-                stroke="#ffffff"
+                stroke={isBlueTheme ? '#93c5fd' : '#ffffff'}
                 strokeWidth={2}
                 strokeLinecap="round"
                 strokeDasharray="6 42"
@@ -114,14 +120,14 @@ export const FlowEdgeLayer = memo(function FlowEdgeLayer({
               cx={edge.sourceX}
               cy={edge.sourceY}
               r={edge.isActive ? 4.2 : 3.2}
-              fill={edge.isActive ? palette.edgeActive : '#6b9fd6'}
+              fill={edge.isActive ? activeStroke : idleStroke}
             />
             <circle
               cx={edge.targetX}
               cy={edge.targetY}
               r={edge.isActive ? 4.5 : 3.4}
-              fill="#ffffff"
-              stroke={edge.isActive ? palette.edgeActive : '#6b9fd6'}
+              fill={isBlueTheme ? '#0a3362' : '#ffffff'}
+              stroke={edge.isActive ? activeStroke : idleStroke}
               strokeWidth={2.2}
             />
           </g>
