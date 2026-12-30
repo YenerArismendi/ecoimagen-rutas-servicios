@@ -7,7 +7,7 @@ import type {
   SedeCode,
   SedeInfo,
 } from '../../contracts/flowchart.contract';
-import { BRANCH_THEME_PALETTES } from '../../data/ecoimagen-routes.data';
+import { resolveNodePalette } from '../../data/node-palettes.data';
 import { CategoryIcon } from '../../shared/ui/CategoryIcon';
 
 interface FlowNodeCardProps {
@@ -43,7 +43,7 @@ export const FlowNodeCard = memo(function FlowNodeCard({
     isOnActivePath,
   } = item;
 
-  const palette = BRANCH_THEME_PALETTES[node.theme];
+  const palette = resolveNodePalette(node);
   const isRoot = node.level === 0;
   const isRadial = orientation === 'radial';
   const hasChildren = childCount > 0;
@@ -140,18 +140,17 @@ export const FlowNodeCard = memo(function FlowNodeCard({
               : undefined,
           }}
         >
-          {/* Viñeta circular luminosa izquierda con ícono */}
+          {/* Viñeta circular luminosa izquierda con ícono (conserva identidad de color de cada tarjeta) */}
           <div
-            className={`flex shrink-0 items-center justify-center rounded-full shadow-sm transition-transform duration-300 group-hover:scale-105 ${
+            className={`flex shrink-0 items-center justify-center rounded-full text-white shadow-sm transition-transform duration-300 group-hover:scale-105 ${
               isDenseMobilePill ? 'h-9 w-9' : 'h-12 w-12'
-            } ${isBlueTheme ? 'bg-white text-[#0a3362]' : 'text-white'}`}
-            style={
-              isBlueTheme
-                ? undefined
-                : {
-                    background: `linear-gradient(135deg, ${palette.gradientFrom} 0%, ${palette.gradientTo} 100%)`,
-                  }
-            }
+            }`}
+            style={{
+              background: `linear-gradient(135deg, ${palette.gradientFrom} 0%, ${palette.gradientTo} 100%)`,
+              boxShadow: isBlueTheme
+                ? `0 0 0 2px rgba(255, 255, 255, 0.35), 0 8px 18px -6px ${palette.glow}`
+                : undefined,
+            }}
           >
             <CategoryIcon
               icon={node.icon}

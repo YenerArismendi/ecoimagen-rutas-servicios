@@ -10,7 +10,7 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import type { FlowNodeContract } from '../../contracts/flowchart.contract';
-import { BRANCH_THEME_PALETTES } from '../../data/ecoimagen-routes.data';
+import { resolveNodePalette } from '../../data/node-palettes.data';
 
 interface PresentationDockProps {
   readonly breadcrumbs: readonly FlowNodeContract[];
@@ -99,7 +99,7 @@ export function PresentationDock({
         >
           {breadcrumbs.map((crumb, idx) => {
             const isLast = idx === breadcrumbs.length - 1;
-            const palette = BRANCH_THEME_PALETTES[crumb.theme];
+            const palette = resolveNodePalette(crumb);
 
             return (
               <div key={crumb.id} className="flex shrink-0 items-center gap-1">

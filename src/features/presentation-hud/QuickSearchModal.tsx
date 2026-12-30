@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Search, X } from 'lucide-react';
 import type { FlowCatalogContract } from '../../contracts/flowchart.contract';
-import { BRANCH_THEME_PALETTES } from '../../data/ecoimagen-routes.data';
+import { resolveNodePalette } from '../../data/node-palettes.data';
 import { searchCatalogNodes } from '../flow-engine/graph.selectors';
 import { CategoryIcon } from '../../shared/ui/CategoryIcon';
 
@@ -119,7 +119,7 @@ export function QuickSearchModal({
               ) : (
                 <ul className="space-y-1">
                   {results.map((node) => {
-                    const palette = BRANCH_THEME_PALETTES[node.theme];
+                    const palette = resolveNodePalette(node);
                     return (
                       <li key={node.id}>
                         <button

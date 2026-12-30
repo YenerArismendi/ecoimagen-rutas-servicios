@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BookOpen, Info } from 'lucide-react';
 import type {
+  BranchThemePalette,
   ExternalProviderKind,
   SedeCode,
   SedeInfo,
@@ -13,6 +14,8 @@ interface ServiceRowListProps {
   readonly items: readonly ServiceRowItem[];
   readonly sedesMap: ReadonlyMap<SedeCode, SedeInfo>;
   readonly activeSede: SedeCode | null;
+  readonly palette: BranchThemePalette;
+  readonly columns?: 'auto' | 1 | 2 | 3;
 }
 
 const EXTERNAL_LABELS: Record<ExternalProviderKind, string> = {
@@ -27,42 +30,61 @@ export function ServiceRowList({
   items,
   sedesMap,
   activeSede,
+  palette,
+  columns = 'auto',
 }: ServiceRowListProps) {
   const [expandedCupsKey, setExpandedCupsKey] = useState<string | null>(null);
 
+  const gridClass =
+    columns === 3 || (columns === 'auto' && items.length >= 12)
+      ? 'grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-3'
+      : columns === 2 || (columns === 'auto' && items.length >= 4)
+        ? 'grid grid-cols-1 gap-2.5 md:grid-cols-2'
+        : 'grid grid-cols-1 gap-2';
+
   return (
-    <ul className="divide-y divide-slate-200/70">
+    <ul className={gridClass}>
       {items.map((item, idx) => {
         const rowKey = `${item.name}-${idx}`;
-        const matchesSede =
-          !activeSede || item.sedes.includes(activeSede);
+        const matchesSede = !activeSede || item.sedes.includes(activeSede);
         const officialDescriptions = lookupCupsDescriptions(item.cups);
         const isCupsOpen = expandedCupsKey === rowKey;
 
         return (
           <li
             key={rowKey}
-            className={`py-2.5 transition-all duration-200 first:pt-1 last:pb-1 ${
+            className={`group rounded-2xl border bg-white/95 p-3 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
               matchesSede ? 'opacity-100' : 'opacity-30'
             }`}
+            style={{
+              borderColor:
+                activeSede && matchesSede
+                  ? palette.accent
+                  : 'rgba(15, 23, 42, 0.08)',
+              boxShadow:
+                activeSede && matchesSede
+                  ? `0 8px 20px -12px ${palette.glow}`
+                  : undefined,
+            }}
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex min-w-[200px] flex-1 flex-wrap items-center gap-1.5 text-[13.5px] leading-snug">
-                <span
-                  className={`font-medium ${
-                    activeSede && matchesSede
-                      ? 'text-[#0a3362] font-semibold'
-                      : 'text-slate-800'
-                  }`}
-                >
-                  {item.name}
-                </span>
-
-                {item.note && (
-                  <span className="text-[12.5px] text-slate-500">
-                    ({item.note})
+            <div className="flex h-full flex-col justify-between gap-2">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 flex-1 text-[13.5px] leading-snug">
+                  <span
+                    className={`font-semibold ${
+                      activeSede && matchesSede
+                        ? 'text-slate-950'
+                        : 'text-slate-800'
+                    }`}
+                  >
+                    {item.name}
                   </span>
-                )}
+                  {item.note && (
+                    <span className="ml-1 text-[12px] text-slate-500">
+                      ({item.note})
+                    </span>
+                  )}
+                </div>
 
                 <button
                   type="button"
@@ -76,13 +98,21 @@ export function ServiceRowList({
                       ? 'Clic para ver descripción oficial CUPS (Res. 2706 de 2025)'
                       : 'Referencia CUPS'
                   }
-                  className={`font-mono-code inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold transition-all ${
+                  className={`font-mono-code inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-0.5 text-[10.5px] font-bold transition-all ${
                     officialDescriptions.length > 0
-                      ? isCupsOpen
-                        ? 'cursor-pointer bg-[#0a3362] text-white shadow-xs'
-                        : 'cursor-pointer bg-[#dfecfa] text-[#0a3362] hover:bg-[#0b5cab] hover:text-white'
+                      ? 'cursor-pointer hover:scale-[1.04]'
                       : 'cursor-default bg-slate-100 text-slate-500'
                   }`}
+                  style={
+                    officialDescriptions.length > 0
+                      ? isCupsOpen
+                        ? { backgroundColor: palette.accent, color: '#ffffff' }
+                        : {
+                            backgroundColor: palette.badgeBg,
+                            color: palette.badgeText,
+                          }
+                      : undefined
+                  }
                 >
                   <span>{item.cups}</span>
                   {officialDescriptions.length > 0 && (
@@ -92,7 +122,7 @@ export function ServiceRowList({
               </div>
 
               {/* Etiquetas de sedes */}
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                 {item.sedes.length > 0 ? (
                   item.sedes.map((code) => {
                     const sede = sedesMap.get(code);
@@ -102,7 +132,7 @@ export function ServiceRowList({
                     return (
                       <span
                         key={code}
-                        className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold transition-all"
+                        className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold transition-all"
                         style={{
                           backgroundColor: isFocusedSede
                             ? sede.color
@@ -140,20 +170,32 @@ export function ServiceRowList({
               {isCupsOpen && officialDescriptions.length > 0 && (
                 <motion.div
                   initial={{ opacity: 0, height: 0, marginTop: 0 }}
-                  animate={{ opacity: 1, height: 'auto', marginTop: 8 }}
+                  animate={{ opacity: 1, height: 'auto', marginTop: 10 }}
                   exit={{ opacity: 0, height: 0, marginTop: 0 }}
                   transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                   className="overflow-hidden"
                 >
-                  <div className="rounded-xl border border-[#0b5cab]/20 bg-[#f1f6fc] px-3.5 py-2.5 text-xs text-[#0b2a4d]">
-                    <div className="mb-1 flex items-center gap-1.5 text-[10.5px] font-bold tracking-wide text-[#0b5cab] uppercase">
+                  <div
+                    className="rounded-xl border px-3 py-2 text-xs text-slate-800"
+                    style={{
+                      backgroundColor: palette.accentSoft,
+                      borderColor: palette.border,
+                    }}
+                  >
+                    <div
+                      className="mb-1 flex items-center gap-1.5 text-[10px] font-bold tracking-wide uppercase"
+                      style={{ color: palette.accent }}
+                    >
                       <BookOpen className="h-3.5 w-3.5" />
-                      Descripción oficial CUPS · Res. 2706 de 2025
+                      CUPS Oficial · Res. 2706 de 2025
                     </div>
                     <ul className="space-y-1">
                       {officialDescriptions.map((entry) => (
                         <li key={entry.code} className="flex items-start gap-2">
-                          <span className="font-mono-code shrink-0 font-bold text-[#0a3362]">
+                          <span
+                            className="font-mono-code shrink-0 font-bold"
+                            style={{ color: palette.accent }}
+                          >
                             {entry.code}
                           </span>
                           <span className="text-slate-700">
@@ -172,4 +214,3 @@ export function ServiceRowList({
     </ul>
   );
 }
-

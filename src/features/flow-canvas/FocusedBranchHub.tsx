@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Maximize2 } from 'lucide-react';
 import type { PositionedFlowNode } from '../../contracts/flowchart.contract';
-import { BRANCH_THEME_PALETTES } from '../../data/ecoimagen-routes.data';
+import { resolveNodePalette } from '../../data/node-palettes.data';
 import { CategoryIcon } from '../../shared/ui/CategoryIcon';
 
 interface FocusedBranchHubProps {
@@ -27,7 +27,7 @@ export const FocusedBranchHub = memo(function FocusedBranchHub({
   onExpandStage,
 }: FocusedBranchHubProps) {
   const { node, x, y, width, height, childCount } = item;
-  const palette = BRANCH_THEME_PALETTES[node.theme];
+  const palette = resolveNodePalette(node);
 
   return (
     <motion.div

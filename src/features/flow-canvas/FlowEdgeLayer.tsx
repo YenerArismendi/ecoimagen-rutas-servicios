@@ -4,7 +4,7 @@ import type {
   FlowOrientation,
   PositionedFlowEdge,
 } from '../../contracts/flowchart.contract';
-import { BRANCH_THEME_PALETTES } from '../../data/ecoimagen-routes.data';
+import { resolveNodePalette } from '../../data/node-palettes.data';
 
 interface FlowEdgeLayerProps {
   readonly edges: readonly PositionedFlowEdge[];
@@ -68,7 +68,10 @@ export const FlowEdgeLayer = memo(function FlowEdgeLayer({
       </defs>
 
       {edges.map((edge) => {
-        const palette = BRANCH_THEME_PALETTES[edge.theme];
+        const palette = resolveNodePalette({
+          id: edge.targetId,
+          theme: edge.theme,
+        });
         const pathD = buildCubicPath(edge, orientation);
         const activeStroke = isBlueTheme ? '#ffffff' : palette.edgeActive;
         const idleStroke = isBlueTheme
