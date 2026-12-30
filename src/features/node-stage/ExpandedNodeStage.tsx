@@ -4,10 +4,10 @@ import {
   ArrowLeft,
   ArrowRight,
   ChevronRight,
-  CornerDownRight,
   ExternalLink,
   Layers,
   MapPin,
+  RotateCcw,
   X,
 } from 'lucide-react';
 import type {
@@ -59,6 +59,21 @@ export function ExpandedNodeStage({
     : null;
   const originStageNode = isInDerivation ? stageTrailNodes[0] : null;
 
+  // Evitar duplicar sub-ramas cuando los detailBlocks ya enlazan directamente a los mismos hijos
+  const hasInlineLinksToChildren = useMemo(() => {
+    if (childrenNodes.length === 0) return false;
+    const childIds = new Set(childrenNodes.map((c) => c.id));
+    for (const block of node.detailBlocks) {
+      if (block.kind === 'step' && block.links) {
+        if (block.links.some((l) => childIds.has(l.targetNodeId))) return true;
+      }
+      if (block.kind === 'links') {
+        if (block.items.some((l) => childIds.has(l.targetNodeId))) return true;
+      }
+    }
+    return false;
+  }, [node.detailBlocks, childrenNodes]);
+
   const sedesMap = useMemo(() => {
     const map = new Map<SedeCode, SedeInfo>();
     for (const s of sedes) map.set(s.code, s);
@@ -94,6 +109,67 @@ export function ExpandedNodeStage({
             onClick={(event) => event.stopPropagation()}
             className="flex h-[94dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-[26px] border border-white/75 bg-[#f4f8fd] pb-[env(safe-area-inset-bottom)] shadow-2xl sm:h-[90vh] sm:rounded-[28px] sm:pb-0"
           >
+            {/* Barra superior de Pestañas de Presentación (visible al abrir cualquier derivación) */}
+            {isInDerivation && (
+              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200/80 bg-white px-3 py-2 sm:px-6">
+                <div
+                  role="tablist"
+                  aria-label="Pestañas abiertas en la presentación"
+                  className="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto"
+                >
+                  {stageTrailNodes.map((tabNode, idx) => {
+                    const isCurrent = idx === stageTrailNodes.length - 1;
+                    const tabPalette = BRANCH_THEME_PALETTES[tabNode.theme];
+                    return (
+                      <div
+                        key={`${tabNode.id}-${idx}`}
+                        className="flex shrink-0 items-center gap-1"
+                      >
+                        {idx > 0 && (
+                          <ChevronRight className="h-3.5 w-3.5 text-slate-300" />
+                        )}
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={isCurrent}
+                          onClick={() => onSelectTrailIndex(idx)}
+                          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold transition-all ${
+                            isCurrent
+                              ? 'text-white shadow-xs'
+                              : 'bg-slate-100 text-[#0a3362] hover:bg-[#dfecfa]'
+                          }`}
+                          style={
+                            isCurrent
+                              ? { backgroundColor: tabPalette.accent }
+                              : undefined
+                          }
+                        >
+                          <span className="max-w-[155px] truncate sm:max-w-[220px]">
+                            {idx === 0 ? `Presentación: ${tabNode.title}` : tabNode.title}
+                          </span>
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {previousStageNode && (
+                  <button
+                    type="button"
+                    onClick={onPopStage}
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-[#0a3362] px-3 py-1.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#0b5cab]"
+                    title={`Volver a ${previousStageNode.title} (Backspace)`}
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">
+                      Volver a {previousStageNode.title}
+                    </span>
+                    <span className="sm:hidden">Volver</span>
+                  </button>
+                )}
+              </div>
+            )}
+
             {/* Cabecera Hero con identidad Ecoimagen */}
             <div
               className="relative shrink-0 overflow-hidden px-4 pt-3.5 pb-3.5 text-white sm:px-7 sm:pt-5 sm:pb-5"
@@ -115,53 +191,16 @@ export function ExpandedNodeStage({
                 <circle cx="180" cy="210" r="94" />
               </svg>
 
-              {/* Fila superior: retorno coherente a la presentación o breadcrumbs + controles */}
+              {/* Fila superior: breadcrumbs o retorno + controles */}
               <div className="relative z-10 flex items-center justify-between gap-2">
-                {isInDerivation && previousStageNode ? (
-                  <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
-                    <button
-                      type="button"
-                      onClick={onPopStage}
-                      className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-xs font-extrabold text-[#0a3362] shadow-md transition-transform hover:scale-[1.03]"
-                      title={`Volver a ${previousStageNode.title} (Backspace)`}
-                    >
-                      <ArrowLeft className="h-3.5 w-3.5" />
-                      <span className="max-w-[190px] truncate sm:max-w-[260px]">
-                        Volver a {previousStageNode.title}
+                {isInDerivation && originStageNode ? (
+                  <div className="min-w-0 flex-1 text-[11.5px] text-white/90">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-black/18 px-3 py-1 backdrop-blur-xs">
+                      <RotateCcw className="h-3 w-3 shrink-0" />
+                      <span className="truncate">
+                        Derivado desde <strong>{originStageNode.title}</strong> · Tu ruta principal no se pierde
                       </span>
-                    </button>
-
-                    {/* Rastro real de la derivación */}
-                    <nav
-                      aria-label="Recorrido de derivación"
-                      className="no-scrollbar hidden min-w-0 items-center gap-1 overflow-x-auto text-[11px] whitespace-nowrap text-white/85 md:flex"
-                    >
-                      {stageTrailNodes.map((step, idx) => {
-                        const isLast = idx === stageTrailNodes.length - 1;
-                        return (
-                          <span
-                            key={`${step.id}-${idx}`}
-                            className="inline-flex shrink-0 items-center gap-1"
-                          >
-                            {idx > 0 && (
-                              <CornerDownRight className="h-3 w-3 opacity-70" />
-                            )}
-                            <button
-                              type="button"
-                              disabled={isLast}
-                              onClick={() => onSelectTrailIndex(idx)}
-                              className={`rounded-lg px-1.5 py-0.5 transition-colors ${
-                                isLast
-                                  ? 'bg-white/18 font-bold text-white'
-                                  : 'cursor-pointer hover:bg-white/15 hover:text-white'
-                              }`}
-                            >
-                              {step.title}
-                            </button>
-                          </span>
-                        );
-                      })}
-                    </nav>
+                    </span>
                   </div>
                 ) : (
                   <nav
@@ -216,39 +255,13 @@ export function ExpandedNodeStage({
                     onClick={onClose}
                     className="ml-0.5 flex h-8 cursor-pointer items-center gap-1 rounded-xl bg-white/20 px-2.5 text-xs font-bold text-white backdrop-blur-xs transition-colors hover:bg-white hover:text-[#0a3362] sm:ml-1 sm:gap-1.5 sm:px-3"
                     aria-label="Volver al mapa"
-                    title={
-                      originStageNode
-                        ? `Cerrar y retomar el mapa en ${originStageNode.title}`
-                        : 'Cerrar vista ampliada (Esc)'
-                    }
+                    title="Cerrar y volver exactamente a tu punto en el mapa (Esc)"
                   >
                     <X className="h-3.5 w-3.5" />
                     <span className="hidden sm:inline">Volver al mapa</span>
                   </button>
                 </div>
               </div>
-
-              {/* Aviso contextual sutil cuando estás consultando una derivación */}
-              {isInDerivation && originStageNode && (
-                <div className="relative z-10 mt-2 flex items-center justify-between gap-2 rounded-xl bg-black/15 px-3 py-1.5 text-[11px] text-white/90 backdrop-blur-xs">
-                  <span className="truncate">
-                    Vista de apoyo derivada desde{' '}
-                    <strong className="text-white">
-                      {originStageNode.title}
-                    </strong>{' '}
-                    · Tu posición en la presentación se mantiene guardada.
-                  </span>
-                  {stageTrailNodes.length > 2 && (
-                    <button
-                      type="button"
-                      onClick={() => onSelectTrailIndex(0)}
-                      className="shrink-0 cursor-pointer rounded-lg bg-white/20 px-2 py-0.5 font-bold text-white hover:bg-white/30"
-                    >
-                      Ir al origen
-                    </button>
-                  )}
-                </div>
-              )}
 
               {/* Título principal y resumen */}
               <div className="relative z-10 mt-3 flex items-start gap-3 sm:mt-4 sm:gap-4">
@@ -331,8 +344,8 @@ export function ExpandedNodeStage({
                 onNavigateToNode={onJumpToNode}
               />
 
-              {/* Si el nodo también tiene sub-ramas, se navegan dentro de la misma pila sin perder el origen */}
-              {childrenNodes.length > 0 && (
+              {/* Sub-ramas solo si no estaban ya listadas en los bloques */}
+              {childrenNodes.length > 0 && !hasInlineLinksToChildren && (
                 <div className="mt-6 rounded-3xl border border-[#0b5cab]/20 bg-white p-4 sm:p-5">
                   <h3 className="flex items-center gap-2 text-xs font-bold tracking-wider text-[#0a3362] uppercase">
                     <Layers className="h-4 w-4 text-[#0b5cab]" />
@@ -375,6 +388,34 @@ export function ExpandedNodeStage({
                 </div>
               )}
             </div>
+
+            {/* Pie fijo de retorno rápido (ideal en móvil y presentaciones largas) */}
+            {isInDerivation && previousStageNode && (
+              <div className="flex shrink-0 items-center justify-between gap-2 border-t border-slate-200/80 bg-white px-4 py-2.5 sm:px-7">
+                <button
+                  type="button"
+                  onClick={onPopStage}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#0a3362] px-4 py-2 text-xs font-extrabold text-white shadow-sm transition-colors hover:bg-[#0b5cab]"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                  <span>Regresar a {previousStageNode.title}</span>
+                </button>
+
+                {stageTrailNodes.length > 2 && originStageNode && (
+                  <button
+                    type="button"
+                    onClick={() => onSelectTrailIndex(0)}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#0b5cab]/25 bg-[#f1f6fc] px-3 py-2 text-xs font-bold text-[#0a3362] transition-colors hover:bg-[#dfecfa]"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">
+                      Ir al origen ({originStageNode.title})
+                    </span>
+                    <span className="sm:hidden">Origen</span>
+                  </button>
+                )}
+              </div>
+            )}
           </motion.section>
         </motion.div>
       )}

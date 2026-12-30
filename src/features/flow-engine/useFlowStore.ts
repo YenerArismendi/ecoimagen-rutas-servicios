@@ -141,9 +141,7 @@ function createFlowReducer(index: GraphIndex, rootId: string) {
         const target = index.nodeById.get(nodeId);
         if (!target) return state;
 
-        // Si se abre desde un nodo ya visible del lienzo o búsqueda, iniciamos la pila con él.
-        // Si ya estamos en el lienzo, solo ajustamos el mapa si el nodo NO está en la vista actual
-        // (por ejemplo, cuando viene del buscador Ctrl+K).
+        // Solo aseguramos los ancestros estrictos (sin alterar el subnivel si se previsualiza un padre)
         const ancestors = getAncestorIds(index, nodeId);
         const nextExpanded =
           state.behavior === 'focus'
@@ -151,10 +149,14 @@ function createFlowReducer(index: GraphIndex, rootId: string) {
             : new Set<string>(state.expandedIds);
 
         for (const ancId of ancestors) {
-          if ((index.childrenByParent.get(ancId) ?? []).length > 0) {
+          if (
+            ancId !== nodeId &&
+            (index.childrenByParent.get(ancId) ?? []).length > 0
+          ) {
             nextExpanded.add(ancId);
           }
         }
+        nextExpanded.add(rootId);
 
         return {
           ...state,
