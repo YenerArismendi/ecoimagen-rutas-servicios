@@ -5,6 +5,7 @@ import { useFlowStore } from './features/flow-engine/useFlowStore';
 import { useCanvasViewport } from './features/flow-canvas/useCanvasViewport';
 import { FlowCanvas } from './features/flow-canvas/FlowCanvas';
 import { ExpandedNodeStage } from './features/node-stage/ExpandedNodeStage';
+import { StudyOrbitShowcase } from './features/node-stage/StudyOrbitShowcase';
 import { CupsDirectoryModal } from './features/cups-directory/CupsDirectoryModal';
 import { PresentationHeader } from './features/presentation-hud/PresentationHeader';
 import { SedeFilterStrip } from './features/presentation-hud/SedeFilterStrip';
@@ -37,6 +38,8 @@ export function App() {
   const stageOpen = flow.stageOpen;
   const isInStageDerivation = flow.stageTrailNodes.length > 1;
   const isIntroState = flow.isIntroState;
+  const isStudyOrbitNode =
+    flow.activeStageNode.theme === 'studies' && flow.activeStageNode.level === 3;
 
   // Determinar el título del padre del núcleo focal actual para el botón "← Volver"
   const centerHubItem = flow.layout.nodes.find((item) => item.depthIndex === 0);
@@ -187,7 +190,7 @@ export function App() {
         />
 
         <ExpandedNodeStage
-          open={flow.stageOpen}
+          open={flow.stageOpen && !isStudyOrbitNode}
           node={flow.activeStageNode}
           breadcrumbs={flow.breadcrumbs}
           stageTrailNodes={flow.stageTrailNodes}
@@ -200,6 +203,23 @@ export function App() {
           onPopStage={flow.popStage}
           onSelectTrailIndex={flow.selectStageTrailIndex}
           onJumpToNode={flow.jumpInStage}
+          onNavigateBreadcrumb={(nodeId) => flow.revealNode(nodeId, false)}
+          onStepGuided={flow.stepGuided}
+        />
+
+        <StudyOrbitShowcase
+          open={flow.stageOpen && isStudyOrbitNode}
+          node={flow.activeStageNode}
+          breadcrumbs={flow.breadcrumbs}
+          stageTrailNodes={flow.stageTrailNodes}
+          sedes={ECOIMAGEN_FLOW_CATALOG.sedes}
+          activeSede={flow.state.activeSede}
+          isBlueTheme={brandTheme.isBlueTheme}
+          isCompactViewport={isCompactViewport}
+          onToggleSede={flow.toggleSede}
+          onClose={flow.closeStage}
+          onPopStage={flow.popStage}
+          onSelectTrailIndex={flow.selectStageTrailIndex}
           onNavigateBreadcrumb={(nodeId) => flow.revealNode(nodeId, false)}
           onStepGuided={flow.stepGuided}
         />
