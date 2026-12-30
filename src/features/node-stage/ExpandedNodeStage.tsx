@@ -222,20 +222,26 @@ export function ExpandedNodeStage({
               mass: 0.85,
             }}
             onClick={(event) => event.stopPropagation()}
-            className={`flex h-[95dvh] w-full max-w-[96vw] flex-col overflow-hidden rounded-t-[26px] border pb-[env(safe-area-inset-bottom)] shadow-2xl sm:h-[92vh] sm:rounded-[30px] sm:pb-0 2xl:max-w-[1440px] ${
-              isBlueTheme
-                ? 'border-white/30 bg-[#0b3566]'
-                : 'border-white/80 bg-[#f8fafc]'
+            className={`flex w-full max-w-[96vw] flex-col overflow-hidden rounded-t-[26px] border bg-white pb-[env(safe-area-inset-bottom)] shadow-2xl sm:rounded-[30px] sm:pb-0 2xl:max-w-[1440px] ${
+              showSideRail
+                ? 'h-[95dvh] sm:h-[92vh]'
+                : 'max-h-[94dvh] sm:max-h-[90vh]'
             }`}
+            style={{
+              borderColor: isBlueTheme
+                ? 'rgba(255, 255, 255, 0.36)'
+                : 'rgba(255, 255, 255, 0.85)',
+              boxShadow: `0 32px 72px -18px rgba(7, 30, 58, 0.55), 0 0 0 1px ${palette.border}`,
+            }}
           >
             {/* Barra superior de Pestañas de Presentación */}
             {isInDerivation && (
               <div
-                className={`flex shrink-0 items-center justify-between gap-2 border-b px-3 py-2 sm:px-6 ${
-                  isBlueTheme
-                    ? 'border-white/15 bg-[#08284e]'
-                    : 'border-slate-200/80 bg-white'
-                }`}
+                className="flex shrink-0 items-center justify-between gap-2 border-b px-3 py-2 sm:px-6"
+                style={{
+                  backgroundColor: '#ffffff',
+                  borderColor: palette.border,
+                }}
               >
                 <div
                   role="tablist"
@@ -251,11 +257,7 @@ export function ExpandedNodeStage({
                         className="flex shrink-0 items-center gap-1"
                       >
                         {idx > 0 && (
-                          <ChevronRight
-                            className={`h-3.5 w-3.5 ${
-                              isBlueTheme ? 'text-white/35' : 'text-slate-300'
-                            }`}
-                          />
+                          <ChevronRight className="h-3.5 w-3.5 text-slate-300" />
                         )}
                         <button
                           type="button"
@@ -264,15 +266,11 @@ export function ExpandedNodeStage({
                           onClick={() => onSelectTrailIndex(idx)}
                           className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold transition-all ${
                             isCurrent
-                              ? isBlueTheme
-                                ? 'bg-white text-[#0a3362] shadow-xs'
-                                : 'text-white shadow-xs'
-                              : isBlueTheme
-                                ? 'bg-white/12 text-white hover:bg-white/22'
-                                : 'bg-slate-100 text-slate-700 hover:bg-slate-200/70'
+                              ? 'text-white shadow-xs'
+                              : 'bg-slate-100 text-slate-700 hover:bg-slate-200/80'
                           }`}
                           style={
-                            isCurrent && !isBlueTheme
+                            isCurrent
                               ? { backgroundColor: tabPalette.accent }
                               : undefined
                           }
@@ -292,11 +290,10 @@ export function ExpandedNodeStage({
                   <button
                     type="button"
                     onClick={onPopStage}
-                    className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold shadow-xs transition-colors ${
-                      isBlueTheme
-                        ? 'bg-white text-[#0a3362] hover:bg-blue-50'
-                        : 'bg-[#0a3362] text-white hover:bg-[#0b5cab]'
-                    }`}
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold text-white shadow-xs transition-transform hover:scale-[1.02]"
+                    style={{
+                      background: `linear-gradient(135deg, ${palette.gradientFrom}, ${palette.gradientTo})`,
+                    }}
                     title={`Volver a ${previousStageNode.title} (Backspace)`}
                   >
                     <ArrowLeft className="h-3.5 w-3.5" />
@@ -485,7 +482,11 @@ export function ExpandedNodeStage({
                       >
                         <span
                           className="mr-1.5 inline-block h-2 w-2 rounded-full"
-                          style={{ backgroundColor: sede.color }}
+                          style={{
+                            backgroundColor: isSelected
+                              ? sede.color
+                              : 'rgba(255, 255, 255, 0.85)',
+                          }}
                         />
                         {sede.name}
                       </button>
@@ -508,34 +509,27 @@ export function ExpandedNodeStage({
               </div>
             </div>
 
-            {/* Cuerpo principal a pantalla ancha: Índice lateral interactivo + Lienzo de tarjetas */}
+            {/* Cuerpo principal armonizado con la paleta propia de la tarjeta */}
             <div
               className={`flex min-h-0 flex-1 overflow-hidden ${
                 showSideRail ? 'lg:grid lg:grid-cols-[276px_minmax(0,1fr)]' : ''
               }`}
               style={{
-                backgroundColor: isBlueTheme ? '#0b3566' : undefined,
-                backgroundImage: isBlueTheme
-                  ? undefined
-                  : `linear-gradient(180deg, ${palette.accentSoft} 0%, #f8fafc 42%)`,
+                backgroundColor: '#ffffff',
+                backgroundImage: `linear-gradient(180deg, ${palette.accentSoft} 0%, #ffffff 52%, ${palette.accentSoft} 100%)`,
               }}
             >
               {/* Carril lateral izquierdo (Mapa rápido de etapas en escritorio) */}
               {showSideRail && (
                 <aside
                   aria-label="Mapa de etapas"
-                  className={`slim-scroll hidden flex-col gap-4 overflow-y-auto border-r p-5 lg:flex ${
-                    isBlueTheme
-                      ? 'border-white/12 bg-[#08294f]/80'
-                      : 'border-slate-200/75 bg-white/85 backdrop-blur-sm'
-                  }`}
+                  className="slim-scroll hidden flex-col gap-4 overflow-y-auto border-r bg-white/88 p-5 backdrop-blur-sm lg:flex"
+                  style={{ borderColor: palette.border }}
                 >
                   <div>
                     <div
-                      className={`mb-3 flex items-center gap-1.5 text-[11px] font-extrabold tracking-wider uppercase ${
-                        isBlueTheme ? 'text-blue-200' : ''
-                      }`}
-                      style={isBlueTheme ? undefined : { color: palette.accent }}
+                      className="mb-3 flex items-center gap-1.5 text-[11px] font-extrabold tracking-wider uppercase"
+                      style={{ color: palette.accent }}
                     >
                       <ListChecks className="h-3.5 w-3.5" />
                       Mapa del recorrido
@@ -547,11 +541,7 @@ export function ExpandedNodeStage({
                           <button
                             type="button"
                             onClick={() => scrollToBlock(item.blockIndex)}
-                            className={`group flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs font-semibold transition-all ${
-                              isBlueTheme
-                                ? 'text-blue-50 hover:bg-white/12 hover:text-white'
-                                : 'text-slate-700 hover:bg-slate-100/90 hover:text-slate-950'
-                            }`}
+                            className="group flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-slate-700 transition-all hover:bg-slate-100/90 hover:text-slate-950"
                           >
                             {item.kind === 'emergency' ? (
                               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#fcebe9] text-[#b0251c]">
@@ -606,16 +596,15 @@ export function ExpandedNodeStage({
 
                   {/* Tarjeta resumen de sedes habilitadas para este bloque */}
                   <div
-                    className={`mt-auto rounded-2xl border p-3.5 ${
-                      isBlueTheme
-                        ? 'border-white/15 bg-white/8'
-                        : 'border-slate-200/80 bg-slate-50/80'
-                    }`}
+                    className="mt-auto rounded-2xl border p-3.5"
+                    style={{
+                      backgroundColor: palette.accentSoft,
+                      borderColor: palette.border,
+                    }}
                   >
                     <p
-                      className={`text-[10.5px] font-extrabold tracking-wider uppercase ${
-                        isBlueTheme ? 'text-blue-200' : 'text-slate-500'
-                      }`}
+                      className="text-[10.5px] font-extrabold tracking-wider uppercase"
+                      style={{ color: palette.accent }}
                     >
                       Sedes con servicios aquí
                     </p>
@@ -631,8 +620,9 @@ export function ExpandedNodeStage({
                             onClick={() => onToggleSede(code)}
                             className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold transition-transform hover:scale-105"
                             style={{
-                              backgroundColor: active ? sede.color : sede.softBg,
+                              backgroundColor: active ? sede.color : '#ffffff',
                               color: active ? '#ffffff' : sede.color,
+                              border: `1px solid ${sede.color}33`,
                             }}
                           >
                             <span
@@ -720,14 +710,11 @@ export function ExpandedNodeStage({
               </div>
             </div>
 
-            {/* Pie fijo de retorno rápido */}
+            {/* Pie fijo de retorno rápido armonizado con el color de la tarjeta */}
             {isInDerivation && previousStageNode && (
               <div
-                className={`flex shrink-0 items-center justify-between gap-2 border-t px-4 py-2.5 sm:px-7 ${
-                  isBlueTheme
-                    ? 'border-white/15 bg-[#08284e]'
-                    : 'border-slate-200/80 bg-white'
-                }`}
+                className="flex shrink-0 items-center justify-between gap-2 border-t bg-white px-4 py-2.5 sm:px-7"
+                style={{ borderColor: palette.border }}
               >
                 <button
                   type="button"
@@ -745,11 +732,12 @@ export function ExpandedNodeStage({
                   <button
                     type="button"
                     onClick={() => onSelectTrailIndex(0)}
-                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors ${
-                      isBlueTheme
-                        ? 'border-white/25 bg-white/12 text-white hover:bg-white/22'
-                        : 'border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100'
-                    }`}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors"
+                    style={{
+                      backgroundColor: palette.accentSoft,
+                      borderColor: palette.border,
+                      color: palette.accent,
+                    }}
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     <span className="hidden sm:inline">
