@@ -42,3 +42,4 @@ npm run preview
 ```
 
 Los archivos listos para publicación estática se generan en `dist/`.
+
