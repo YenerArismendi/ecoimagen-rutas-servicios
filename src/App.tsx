@@ -146,6 +146,7 @@ export function App() {
           layout={flow.layout}
           orientation={flow.state.orientation}
           viewport={camera.viewport}
+          isIntroState={flow.isIntroState}
           organizationName={ECOIMAGEN_FLOW_CATALOG.organizationName}
           organizationSubtitle={ECOIMAGEN_FLOW_CATALOG.organizationSubtitle}
           parentTitle={centerParentTitle}

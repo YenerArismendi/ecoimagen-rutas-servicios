@@ -18,6 +18,7 @@ interface FlowCanvasProps {
   readonly layout: FlowLayoutSnapshot;
   readonly orientation: FlowOrientation;
   readonly viewport: CanvasViewportState;
+  readonly isIntroState: boolean;
   readonly organizationName: string;
   readonly organizationSubtitle: string;
   readonly parentTitle: string;
@@ -42,6 +43,7 @@ export function FlowCanvas({
   layout,
   orientation,
   viewport,
+  isIntroState,
   organizationName,
   organizationSubtitle,
   parentTitle,
@@ -72,7 +74,7 @@ export function FlowCanvas({
       }`}
       {...handlers}
     >
-      <AmbientBackdrop viewport={viewport} />
+      <AmbientBackdrop viewport={viewport} isIntroState={isIntroState} />
 
       <div
         className="absolute top-0 left-0 origin-top-left will-change-transform"
