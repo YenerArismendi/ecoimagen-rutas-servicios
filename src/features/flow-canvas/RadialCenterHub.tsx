@@ -51,10 +51,16 @@ export const RadialCenterHub = memo(function RadialCenterHub({
             <span className="inline-flex items-center gap-2 rounded-full border border-[#0b5cab]/20 bg-white/85 px-3 py-1 text-[10px] font-bold tracking-[0.14em] text-[#0b5cab] uppercase shadow-2xs backdrop-blur-md sm:px-3.5 sm:text-[11px]">
               Flujograma interactivo de atención
             </span>
-            <h1 className="font-display mt-2.5 text-[30px] leading-[1.08] font-extrabold tracking-tight text-[#0a3362] sm:mt-3 sm:text-5xl">
+            <h1
+              className="font-display mt-2.5 text-[30px] leading-[1.08] font-extrabold tracking-tight text-[#0a3362] sm:mt-3 sm:text-5xl"
+              style={{ textShadow: '0 2px 18px rgba(255, 255, 255, 0.92)' }}
+            >
               {organizationName}
             </h1>
-            <p className="mt-1.5 text-[10.5px] leading-snug font-bold tracking-[0.1em] text-[#0066ff] uppercase sm:text-[13px] sm:tracking-[0.14em]">
+            <p
+              className="mt-1.5 text-[10.5px] leading-snug font-bold tracking-[0.1em] text-[#0057d9] uppercase sm:text-[13px] sm:tracking-[0.14em]"
+              style={{ textShadow: '0 1px 12px rgba(255, 255, 255, 0.95)' }}
+            >
               {organizationSubtitle}
             </p>
           </motion.div>

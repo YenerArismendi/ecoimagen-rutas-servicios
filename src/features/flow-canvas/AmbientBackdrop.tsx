@@ -51,17 +51,17 @@ export const AmbientBackdrop = memo(function AmbientBackdrop({
               style={{
                 backgroundImage: 'url(./fachada-ecoimagen.jpg)',
                 backgroundPosition: 'center 38%',
-                filter: 'blur(7px) saturate(0.84)',
-                transform: 'scale(1.07)',
-                opacity: 0.3,
+                filter: 'blur(3.5px) saturate(0.96)',
+                transform: 'scale(1.04)',
+                opacity: 0.58,
               }}
             />
-            {/* Velo porcelana suave centrado para máxima legibilidad del logo y título */}
+            {/* Velo radial ligero: deja ver claramente la fachada manteniendo legibilidad al centro */}
             <div
               className="absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(circle at 50% 48%, rgba(245, 249, 254, 0.72) 0%, rgba(241, 246, 252, 0.48) 50%, rgba(235, 242, 250, 0.76) 100%)',
+                  'radial-gradient(circle at 50% 44%, rgba(245, 249, 254, 0.58) 0%, rgba(241, 246, 252, 0.24) 52%, rgba(235, 242, 250, 0.42) 100%)',
               }}
             />
           </motion.div>
