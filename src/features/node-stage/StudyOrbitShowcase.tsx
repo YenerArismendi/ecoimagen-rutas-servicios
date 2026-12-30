@@ -230,11 +230,13 @@ export function StudyOrbitShowcase({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.28 }}
-          className="fixed inset-0 z-50 flex flex-col overflow-hidden pb-[env(safe-area-inset-bottom)]"
+          className={`fixed inset-0 z-50 flex flex-col overflow-hidden pb-[env(safe-area-inset-bottom)] ${
+            isBlueTheme ? 'bg-[#071e3a]' : 'bg-white'
+          }`}
           style={{
-            background: isBlueTheme
-              ? `radial-gradient(circle at 50% 48%, ${palette.accent}33 0%, rgba(7, 30, 58, 0.96) 58%, rgba(5, 22, 44, 0.99) 100%)`
-              : `radial-gradient(circle at 50% 46%, #ffffff 0%, ${palette.accentSoft} 54%, #f1f6fc 100%)`,
+            backgroundImage: isBlueTheme
+              ? `radial-gradient(circle at 50% 48%, ${palette.accent}2e 0%, #071e3a 58%, #05162c 100%)`
+              : `radial-gradient(circle at 50% 46%, #ffffff 0%, ${palette.accentSoft} 58%, #f4f8fd 100%)`,
           }}
         >
           {/* Barra superior flotante transparente: pestañas/ruta + sedes + cerrar */}
@@ -920,3 +922,4 @@ export function StudyOrbitShowcase({
     </AnimatePresence>
   );
 }
+
