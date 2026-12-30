@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.vite/
+*.local
+.DS_Store
+
+# Borrador HTML de origen con notas internas del equipo
+Flujograma_Ecoimagen_Salud-8.html
