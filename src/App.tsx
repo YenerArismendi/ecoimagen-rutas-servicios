@@ -11,6 +11,7 @@ import { PresentationHeader } from './features/presentation-hud/PresentationHead
 import { SedeFilterStrip } from './features/presentation-hud/SedeFilterStrip';
 import { PresentationDock } from './features/presentation-hud/PresentationDock';
 import { QuickSearchModal } from './features/presentation-hud/QuickSearchModal';
+import { DrHarvyHost } from './features/presentation-hud/DrHarvyHost';
 import { useIsCompactViewport } from './shared/hooks/useIsCompactViewport';
 import { useBrandTheme } from './shared/hooks/useBrandTheme';
 
@@ -232,6 +233,17 @@ export function App() {
             </motion.div>
           )}
         </AnimatePresence>
+
+        <DrHarvyHost
+          isIntroState={flow.isIntroState}
+          isHidden={flow.stageOpen || searchOpen || cupsOpen}
+          isBlueTheme={brandTheme.isBlueTheme}
+          selectedNode={flow.selectedNode}
+          onStartPresentation={() => flow.clickNode(ECOIMAGEN_FLOW_CATALOG.rootId)}
+          onOpenSearch={() => setSearchOpen(true)}
+          onOpenCups={() => setCupsOpen(true)}
+          onOpenCurrentStage={() => flow.openNodeStage(flow.selectedNode.id)}
+        />
 
         <QuickSearchModal
           open={searchOpen}
