@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type RefObject } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertTriangle,
@@ -28,21 +28,45 @@ interface StageBlockRendererProps {
   readonly sedesMap: ReadonlyMap<SedeCode, SedeInfo>;
   readonly activeSede: SedeCode | null;
   readonly palette: BranchThemePalette;
+  readonly scrollRootRef?: RefObject<HTMLDivElement | null>;
+  readonly activeBlockIndex?: number;
   readonly onNavigateToNode: (nodeId: string) => void;
   readonly nested?: boolean;
 }
 
-function FlowArrowConnector({ accent }: { readonly accent: string }) {
+function FlowArrowConnector({
+  accent,
+  isPassed,
+  scrollRootRef,
+}: {
+  readonly accent: string;
+  readonly isPassed: boolean;
+  readonly scrollRootRef?: RefObject<HTMLDivElement | null>;
+}) {
   return (
-    <div aria-hidden="true" className="my-1.5 flex justify-center">
+    <div aria-hidden="true" className="my-2 flex justify-center">
       <div className="flex flex-col items-center">
-        <div
-          className="h-5 w-0.5 rounded-full"
+        <motion.div
+          initial={{ scaleY: 0 }}
+          whileInView={{ scaleY: 1 }}
+          viewport={{ root: scrollRootRef, once: true, amount: 'some' }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="h-7 w-[2.5px] origin-top rounded-full"
           style={{
-            background: `linear-gradient(180deg, ${accent}33, ${accent})`,
+            background: isPassed
+              ? `linear-gradient(180deg, ${accent}55, ${accent})`
+              : `linear-gradient(180deg, ${accent}25, ${accent}88)`,
           }}
         />
-        <ArrowDown className="-mt-1 h-4 w-4" style={{ color: accent }} />
+        <span
+          className="-mt-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow-xs ring-1"
+          style={{
+            color: accent,
+            borderColor: `${accent}33`,
+          }}
+        >
+          <ArrowDown className="h-3 w-3" />
+        </span>
       </div>
     </div>
   );
@@ -720,11 +744,13 @@ export function StageBlockRenderer({
   sedesMap,
   activeSede,
   palette,
+  scrollRootRef,
+  activeBlockIndex = 0,
   onNavigateToNode,
   nested = false,
 }: StageBlockRendererProps) {
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-3">
       {blocks.map((block, index) => {
         const showConnector =
           index > 0 &&
@@ -733,20 +759,51 @@ export function StageBlockRenderer({
           block.kind !== 'links' &&
           block.kind !== 'urgentOutcome';
 
+        const isActiveBlock = !nested && activeBlockIndex === index;
+        const isPassedBlock = !nested && index <= activeBlockIndex;
+        const useScrollReveal = !nested && index > 0;
+
         return (
           <motion.div
             key={`${block.kind}-${index}`}
             id={nested ? undefined : `stage-block-${index}`}
-            initial={nested ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
+            data-stage-block-index={nested ? undefined : index}
+            initial={
+              nested
+                ? false
+                : useScrollReveal
+                  ? { opacity: 0, y: 34, scale: 0.975 }
+                  : { opacity: 0, y: 14 }
+            }
+            animate={useScrollReveal ? undefined : { opacity: 1, y: 0 }}
+            whileInView={
+              useScrollReveal ? { opacity: 1, y: 0, scale: 1 } : undefined
+            }
+            viewport={
+              useScrollReveal
+                ? {
+                    root: scrollRootRef,
+                    once: true,
+                    amount: 'some',
+                    margin: '0px 0px -16px 0px',
+                  }
+                : undefined
+            }
             transition={{
-              duration: 0.32,
-              delay: nested ? 0 : Math.min(index * 0.05, 0.3),
-              ease: [0.22, 1, 0.36, 1],
+              type: 'spring',
+              stiffness: 230,
+              damping: 26,
+              mass: 0.85,
             }}
-            className="scroll-mt-4"
+            className="scroll-mt-5"
           >
-            {showConnector && <FlowArrowConnector accent={palette.accent} />}
+            {showConnector && (
+              <FlowArrowConnector
+                accent={palette.accent}
+                isPassed={isPassedBlock}
+                scrollRootRef={scrollRootRef}
+              />
+            )}
 
             {block.kind === 'emergency' && (
               <div className="relative overflow-hidden rounded-3xl border border-[#b0251c]/30 bg-gradient-to-r from-[#b0251c] to-[#dc2626] p-4 text-white shadow-md sm:p-5">
@@ -814,24 +871,28 @@ export function StageBlockRenderer({
 
             {block.kind === 'step' && (
               <div
-                className={`relative overflow-hidden rounded-3xl border bg-white p-4 shadow-sm sm:p-5 ${
+                className={`relative overflow-hidden rounded-3xl border bg-white p-4 transition-all duration-300 sm:p-5 ${
                   block.variant === 'preconception' ? 'border-dashed' : ''
                 }`}
                 style={{
-                  borderColor:
-                    block.variant === 'preconception'
+                  borderColor: isActiveBlock
+                    ? palette.accent
+                    : block.variant === 'preconception'
                       ? palette.accent
                       : palette.border,
                   backgroundColor:
                     block.variant === 'extra' ? palette.accentSoft : '#ffffff',
+                  boxShadow: isActiveBlock
+                    ? `0 18px 36px -18px ${palette.glow}, 0 2px 10px -2px rgba(15, 23, 42, 0.05)`
+                    : '0 4px 16px -8px rgba(15, 23, 42, 0.06)',
                 }}
               >
-                {/* Franja lateral de color semántico de la tarjeta */}
                 <div
                   aria-hidden="true"
-                  className="absolute top-0 bottom-0 left-0 w-1.5"
+                  className="absolute top-0 bottom-0 left-0 w-1.5 transition-opacity duration-300"
                   style={{
                     background: `linear-gradient(180deg, ${palette.gradientFrom}, ${palette.gradientTo})`,
+                    opacity: isActiveBlock ? 1 : 0.72,
                   }}
                 />
 

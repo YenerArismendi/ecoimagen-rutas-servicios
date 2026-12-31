@@ -13,7 +13,6 @@ import { PresentationDock } from './features/presentation-hud/PresentationDock';
 import { QuickSearchModal } from './features/presentation-hud/QuickSearchModal';
 import { useIsCompactViewport } from './shared/hooks/useIsCompactViewport';
 import { useBrandTheme } from './shared/hooks/useBrandTheme';
-import { BrandThemeToggle } from './shared/ui/BrandThemeToggle';
 
 export function App() {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -113,26 +112,7 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <main className="relative h-[100dvh] w-screen overflow-hidden">
-        {/* Botón flotante de tema Claro / Azul siempre disponible en la portada inicial */}
-        <AnimatePresence>
-          {flow.isIntroState && (
-            <motion.div
-              key="intro-theme-toggle"
-              initial={{ opacity: 0, y: -12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.28 }}
-              className="fixed top-3 right-3 z-30 sm:top-4 sm:right-4"
-            >
-              <BrandThemeToggle
-                theme={brandTheme.theme}
-                onToggle={brandTheme.toggleTheme}
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* En la portada inicial (solo círculo + nombre arriba), los controles aparecen suavemente tras el clic */}
+        {/* En la portada inicial (siempre blanca), los controles aparecen suavemente tras el clic */}
         <AnimatePresence>
           {!flow.isIntroState && (
             <motion.div
