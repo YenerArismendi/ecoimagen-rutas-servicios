@@ -2,8 +2,6 @@ import { memo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { PositionedFlowNode } from '../../contracts/flowchart.contract';
 
-const HARVY_IMAGE_URL = `${import.meta.env.BASE_URL}dr-harvy.png`;
-
 interface RadialCenterHubProps {
   readonly item: PositionedFlowNode;
   readonly organizationName: string;
@@ -170,62 +168,6 @@ export const RadialCenterHub = memo(function RadialCenterHub({
           className="relative z-10 object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-105"
         />
       </motion.button>
-
-      {/* Dr. Harvy dando la bienvenida junto al logo en la portada inicial */}
-      <AnimatePresence>
-        {!isExpanded && (
-          <div
-            key="ecoimagen-hero-harvy-wrap"
-            className="pointer-events-none absolute top-[calc(100%+76px)] left-1/2 z-20 w-max -translate-x-1/2 sm:top-1/2 sm:left-[calc(100%+36px)] sm:translate-x-0 sm:-translate-y-[36%] md:left-[calc(100%+48px)]"
-          >
-            <motion.button
-              key="ecoimagen-hero-harvy"
-              type="button"
-              onClick={onClickLogo}
-              initial={{ opacity: 0, x: 34, y: 12, scale: 0.92 }}
-              animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-              exit={{ opacity: 0, x: 56, scale: 0.88 }}
-              whileHover={{ y: -4, scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
-              transition={{ duration: 0.44, ease: [0.22, 1, 0.36, 1] }}
-              aria-label="Dr. Harvy te da la bienvenida. Haz clic para iniciar el flujograma"
-              title="¡Bienvenido! Haz clic para desplegar las rutas de Ecoimagen Salud"
-              className="group pointer-events-auto flex cursor-pointer flex-col items-center focus:outline-none"
-            >
-              {/* Globo de bienvenida discreto en escritorio/tablet */}
-              <span className="relative mb-1.5 hidden items-center gap-1.5 rounded-full border border-[#0b5cab]/22 bg-white/94 px-3 py-1 text-[11px] font-extrabold whitespace-nowrap text-[#0a3362] shadow-sm backdrop-blur-md transition-colors group-hover:bg-[#0a3362] group-hover:text-white sm:inline-flex">
-                <span>¡Bienvenido!</span>
-                <span className="font-semibold opacity-75">· Dr. Harvy</span>
-                <span
-                  aria-hidden="true"
-                  className="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 border-r border-b border-[#0b5cab]/22 bg-white transition-colors group-hover:border-[#0a3362] group-hover:bg-[#0a3362]"
-                />
-              </span>
-
-              <img
-                src={HARVY_IMAGE_URL}
-                alt="Dr. Harvy — Tu salud en manos expertas"
-                draggable={false}
-                className="h-[146px] w-auto select-none object-contain transition-transform duration-300 sm:h-[244px] md:h-[286px]"
-                style={{
-                  filter:
-                    'drop-shadow(0 16px 26px rgba(10, 51, 98, 0.24)) drop-shadow(0 2px 6px rgba(255, 255, 255, 0.7))',
-                }}
-              />
-
-              {/* Sombra suave de apoyo bajo los pies */}
-              <span
-                aria-hidden="true"
-                className="-mt-2 h-3 w-24 rounded-full blur-md sm:w-32"
-                style={{
-                  background:
-                    'radial-gradient(ellipse at center, rgba(10, 51, 98, 0.28) 0%, rgba(10, 51, 98, 0) 75%)',
-                }}
-              />
-            </motion.button>
-          </div>
-        )}
-      </AnimatePresence>
 
       {/* Pista interactiva debajo del círculo cuando está en modo portada */}
       <AnimatePresence>
